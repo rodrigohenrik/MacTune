@@ -19,5 +19,9 @@
     <key>NSPrincipalClass</key><string>NSApplication</string>
     <key>NSAppleEventsUsageDescription</key>
     <string>MacTune uses Finder to empty the Trash and asks for administrator permission to free memory and flush DNS.</string>
+    <key>NSLocationUsageDescription</key>
+    <string>MacTune reads the name of your Wi-Fi network, which macOS only shares with apps that have Location access. Your location is never read or stored.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>MacTune reads the name of your Wi-Fi network, which macOS only shares with apps that have Location access. Your location is never read or stored.</string>
 </dict>
 </plist>

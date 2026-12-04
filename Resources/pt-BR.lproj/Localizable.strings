@@ -270,3 +270,4 @@
 "up for %@" = "ligado há %@";
 "~/.cache folder" = "Pasta ~/.cache";
 "~/.npm/_cacache. npm rebuilds it on its own." = "~/.npm/_cacache. O npm recria sozinho.";
+"Connected (name hidden by macOS)" = "Conectado (nome oculto pelo macOS)";

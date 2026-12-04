@@ -312,6 +312,7 @@ enum DateText {
         let f = DateFormatter()
         f.locale = Locale(identifier: locale)
         f.dateFormat = pattern
+        f.timeZone = TimeZone.autoupdatingCurrent
         return f
     }
 
@@ -320,7 +321,7 @@ enum DateText {
     /// pt: "Quinta-feira, 3/Dez/26". en: "Thursday, 3/Dec/26".
     static func short(_ d: Date) -> String {
         guard AppLang.isPT else { return formatter("EEEE, d/MMM/yy", "en_US").string(from: d) }
-        let c = Calendar.current.dateComponents([.day, .month, .year], from: d)
+        let c = Calendar.autoupdatingCurrent.dateComponents([.day, .month, .year], from: d)
         let w = cap(formatter("EEEE", "pt_BR").string(from: d))
         return "\(w), \(c.day ?? 1)/\(months[((c.month ?? 1) - 1) % 12])/\(String(format: "%02d", (c.year ?? 2026) % 100))"
     }
@@ -328,7 +329,7 @@ enum DateText {
     /// pt: "Quinta-feira, 3 de Dezembro de 2026". en: "Thursday, December 3, 2026".
     static func long(_ d: Date) -> String {
         guard AppLang.isPT else { return formatter("EEEE, MMMM d, yyyy", "en_US").string(from: d) }
-        let c = Calendar.current.dateComponents([.day, .year], from: d)
+        let c = Calendar.autoupdatingCurrent.dateComponents([.day, .year], from: d)
         let wd = cap(formatter("EEEE", "pt_BR").string(from: d))
         let mo = cap(formatter("MMMM", "pt_BR").string(from: d))
         return "\(wd), \(c.day ?? 1) de \(mo) de \(c.year ?? 2026)"
@@ -373,17 +374,21 @@ struct ClockCard: View {
     var compact = false
     var longDate = false
 
+    /// autoupdatingCurrent acompanha mudancas de fuso do sistema (viagem, ajuste automatico) sem reiniciar o app.
+    private static func currentZone() -> TimeZone { TimeZone.autoupdatingCurrent }
+
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
+            let tz = Self.currentZone()
             VStack(alignment: .leading, spacing: 2) {
-                Text(ctx.date, format: .dateTime.hour().minute().second())
+                Text(ctx.date.formatted(Date.FormatStyle(timeZone: tz).hour().minute().second()))
                     .font(.system(size: compact ? 22 : 28, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(Theme.text)
                 Text(longDate ? DateText.long(ctx.date) : DateText.short(ctx.date))
                     .font(.caption)
                     .foregroundStyle(Theme.dim)
-                Text("\(TimeZone.current.identifier) (\(TimeZone.current.abbreviation() ?? ""))")
+                Text("\(tz.identifier) (\(tz.abbreviation() ?? ""))")
                     .font(.caption2)
                     .foregroundStyle(Theme.dim.opacity(0.8))
             }

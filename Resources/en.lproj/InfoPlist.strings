@@ -1,1 +1,3 @@
 "NSAppleEventsUsageDescription" = "MacTune uses Finder to empty the Trash and asks for administrator permission to free memory and flush DNS.";
+"NSLocationUsageDescription" = "MacTune reads the name of your Wi-Fi network, which macOS only shares with apps that have Location access. Your location is never read or stored.";
+"NSLocationWhenInUseUsageDescription" = "MacTune reads the name of your Wi-Fi network, which macOS only shares with apps that have Location access. Your location is never read or stored.";

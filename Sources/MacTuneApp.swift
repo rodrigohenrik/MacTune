@@ -14,7 +14,7 @@ struct MacTuneApp: App {
     }
 
     var body: some Scene {
-        WindowGroup("MacTune", id: "main") {
+        Window("MacTune", id: "main") {
             RootView()
                 .environmentObject(model)
                 .environmentObject(monitor)

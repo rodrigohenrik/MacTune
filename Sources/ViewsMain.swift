@@ -432,7 +432,7 @@ struct NetworkView: View {
                         InfoCell(label: L("Default interface"), value: iface)
                         InfoCell(label: L("Local IP"), value: localIP)
                         InfoCell(label: L("Public IP"), value: publicIP)
-                        InfoCell(label: "Wi-Fi", value: wifi.map { $0.ssid } ?? L("not connected"))
+                        InfoCell(label: "Wi-Fi", value: wifi.map { $0.ssid ?? L("Connected (name hidden by macOS)") } ?? L("not connected"))
                         InfoCell(label: L("Signal / rate"), value: wifi.map { "\($0.rssi) dBm · \(Int($0.rate)) Mbps" } ?? L("n/a"))
                     }
                     HStack {
@@ -502,7 +502,10 @@ struct NetworkView: View {
             }
         }
         .padding(20)
-        .onAppear { refreshInfo() }
+        .onAppear {
+            LocationAccess.shared.request { refreshInfo() }
+            refreshInfo()
+        }
     }
 }
 

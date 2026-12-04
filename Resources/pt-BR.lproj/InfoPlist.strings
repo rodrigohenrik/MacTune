@@ -1,1 +1,3 @@
 "NSAppleEventsUsageDescription" = "O MacTune usa o Finder para esvaziar a Lixeira e pede permissão de administrador para liberar memória e limpar o DNS.";
+"NSLocationUsageDescription" = "O MacTune lê o nome da sua rede Wi-Fi, que o macOS só informa a apps com acesso à Localização. Sua localização nunca é lida nem guardada.";
+"NSLocationWhenInUseUsageDescription" = "O MacTune lê o nome da sua rede Wi-Fi, que o macOS só informa a apps com acesso à Localização. Sua localização nunca é lida nem guardada.";

@@ -24,7 +24,7 @@ struct SpeedResult {
 }
 
 struct WifiInfo {
-    var ssid: String
+    var ssid: String?
     var rssi: Int
     var rate: Double
 }
@@ -114,7 +114,9 @@ enum SystemInfo {
 
     static func wifi() -> WifiInfo? {
         guard let iface = CWWiFiClient.shared().interface(), iface.powerOn() else { return nil }
-        return WifiInfo(ssid: iface.ssid() ?? L("unavailable"), rssi: iface.rssiValue(), rate: iface.transmitRate())
+        // Sem associacao, o RSSI vem 0. Sem permissao de Localizacao, o macOS oculta o nome (ssid nil).
+        guard iface.rssiValue() != 0 || iface.ssid() != nil else { return nil }
+        return WifiInfo(ssid: iface.ssid(), rssi: iface.rssiValue(), rate: iface.transmitRate())
     }
 
     static func publicIP() async -> String {
