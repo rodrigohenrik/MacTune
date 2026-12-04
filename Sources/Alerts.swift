@@ -2,7 +2,7 @@ import Foundation
 import AppKit
 import UserNotifications
 
-/// Avisos automaticos (notificacoes do macOS) quando algo sai do normal.
+/// Automatic alerts (macOS notifications) when something goes out of range.
 @MainActor
 final class AlertCenter {
     static let shared = AlertCenter()
@@ -56,7 +56,7 @@ final class AlertCenter {
         }
     }
 
-    /// Chamado a cada ciclo do monitor (2 s).
+    /// Called on every monitor cycle (2 s).
     func evaluate(stats s: SystemStats, cpu: Double) {
         guard enabled else { return }
         requestAuth()
@@ -76,7 +76,7 @@ final class AlertCenter {
         }
 
         if cpu > cpuLimit { cpuTicks += 1 } else { cpuTicks = max(0, cpuTicks - 2) }
-        if cpuTicks >= 90, ready("cpu") {   // ~3 minutos seguidos
+        if cpuTicks >= 90, ready("cpu") {   // ~3 minutes in a row
             cpuTicks = 0
             fire("cpu", title: L("High CPU for 3 minutes"),
                  message: L("Usage at %.0f%%.", cpu))

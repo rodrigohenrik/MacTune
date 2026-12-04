@@ -2,7 +2,7 @@ import SwiftUI
 import AppKit
 import ServiceManagement
 
-// MARK: - Limpeza
+// MARK: - Cleaning
 
 struct CleanView: View {
     @EnvironmentObject var model: AppModel
@@ -150,7 +150,7 @@ struct CleanView: View {
     }
 }
 
-// MARK: - Processos
+// MARK: - Processes
 
 struct ProcessView: View {
     @State private var groups: [AppGroup] = []
@@ -221,7 +221,7 @@ struct ProcessView: View {
     }
 }
 
-// MARK: - Arquivos grandes
+// MARK: - Large files
 
 struct LargeFilesView: View {
     @State private var minMB = 500
@@ -276,7 +276,7 @@ struct LargeFilesView: View {
     }
 }
 
-// MARK: - Desinstalar
+// MARK: - Uninstall
 
 struct UninstallView: View {
     @EnvironmentObject var um: UninstallModel
@@ -404,7 +404,7 @@ struct UninstallView: View {
     }
 }
 
-// MARK: - Barra de menus
+// MARK: - Menu bar
 
 struct MenuBarView: View {
     @EnvironmentObject var monitor: Monitor

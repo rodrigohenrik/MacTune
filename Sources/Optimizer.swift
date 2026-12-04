@@ -1,7 +1,7 @@
 import Foundation
 import AppKit
 
-// MARK: - Medicao
+// MARK: - Measurement
 
 struct AppUse: Codable, Identifiable {
     var id: String { name }
@@ -26,7 +26,7 @@ struct Snapshot: Codable {
 }
 
 enum Optimizer {
-    /// Itens de segundo plano ativos agora (nao Apple) e quanta RAM eles usam.
+    /// Background items active now (non-Apple) and how much RAM they use.
     static func startupFootprint() -> (count: Int, mb: Int) {
         let items = Startup.loadAgents().filter { $0.enabled && $0.kind != .daemon && $0.kind != .login }
         let labels = Set(items.map { $0.label })
@@ -104,7 +104,7 @@ enum Optimizer {
         return l.joined(separator: "\n")
     }
 
-    /// Modo sem interface: `MacTune --optimize-report <pasta>`. Mede, limpa (so o que e seguro e nao exige senha) e mede de novo.
+    /// Headless mode: `MacTune --optimize-report <folder>`. Measures, cleans (only what is safe and needs no password) and measures again.
     static func runHeadless(outputDir: String) -> Never {
         let before = snapshot()
         let enabled = Prefs.enabledSet()

@@ -23,7 +23,7 @@ struct Leftover: Identifiable {
 enum Uninstaller {
     static let fm = FileManager.default
 
-    /// Apps da Apple que podem ser removidos pelo usuario.
+    /// Apple apps the user is allowed to remove.
     static let removableApplePrefixes = ["com.apple.dt.", "com.apple.iWork.", "com.apple.iMovie", "com.apple.garageband"]
 
     static func protection(for bundleID: String, url: URL) -> (Bool, String) {
@@ -77,8 +77,8 @@ enum Uninstaller {
         return (attrs?[.size] as? NSNumber)?.int64Value ?? 0
     }
 
-    /// Procura restos do app na biblioteca do usuario.
-    /// Itens achados pelo bundle ID ficam marcados; itens achados so pelo nome ficam desmarcados.
+    /// Looks for the app's leftovers in the user's library.
+    /// Items found by bundle ID are pre-selected; items found only by name are left unselected.
     static func leftovers(bundleID: String, name: String) -> [Leftover] {
         let lib = Engine.home.appendingPathComponent("Library")
         var byID: [URL] = []
@@ -96,13 +96,13 @@ enum Uninstaller {
                 let u = lib.appendingPathComponent(r)
                 if fm.fileExists(atPath: u.path) { byID.append(u) }
             }
-            // Preferencias por maquina (ByHost): nome-<UUID>.plist
+            // Per-machine preferences (ByHost): name-<UUID>.plist
             let byHost = lib.appendingPathComponent("Preferences/ByHost")
             for f in (try? fm.contentsOfDirectory(at: byHost, includingPropertiesForKeys: nil)) ?? []
             where f.lastPathComponent.hasPrefix(bundleID + ".") && f.pathExtension == "plist" {
                 byID.append(f)
             }
-            // Group Containers: "group.<id>" ou "<TEAM>.<id>"
+            // Group Containers: "group.<id>" or "<TEAM>.<id>"
             let gc = lib.appendingPathComponent("Group Containers")
             for f in (try? fm.contentsOfDirectory(at: gc, includingPropertiesForKeys: nil)) ?? [] {
                 let n = f.lastPathComponent
@@ -125,7 +125,7 @@ enum Uninstaller {
         return out.sorted { $0.size > $1.size }
     }
 
-    /// Move para a Lixeira. Retorna (movidos, erros).
+    /// Moves to the Trash. Returns (moved, errors).
     static func trash(_ urls: [URL]) -> (Int, [String]) {
         var moved = 0
         var errors: [String] = []
@@ -159,7 +159,7 @@ final class UninstallModel: ObservableObject {
             let list = await Task.detached { Uninstaller.listApps() }.value
             apps = list
             loading = false
-            // tamanhos em segundo plano, um por vez
+            // sizes in the background, one at a time
             for app in list {
                 let size = await Task.detached { Engine.dirSize(app.url) }.value
                 if let idx = apps.firstIndex(where: { $0.id == app.id }) { apps[idx].size = size }

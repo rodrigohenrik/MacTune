@@ -76,7 +76,7 @@ enum SystemInfo {
 
     static var uptimeDays: Int { Int(ProcessInfo.processInfo.systemUptime) / 86_400 }
 
-    // MARK: Rede
+    // MARK: Network
 
     static func ping(host: String = "1.1.1.1") -> Double {
         let out = Engine.sh("/sbin/ping -c 1 -t 2 \(host)").out
@@ -114,7 +114,7 @@ enum SystemInfo {
 
     static func wifi() -> WifiInfo? {
         guard let iface = CWWiFiClient.shared().interface(), iface.powerOn() else { return nil }
-        // Sem associacao, o RSSI vem 0. Sem permissao de Localizacao, o macOS oculta o nome (ssid nil).
+        // Not associated: RSSI is 0. Without Location permission, macOS hides the name (ssid is nil).
         guard iface.rssiValue() != 0 || iface.ssid() != nil else { return nil }
         return WifiInfo(ssid: iface.ssid(), rssi: iface.rssiValue(), rate: iface.transmitRate())
     }
@@ -130,10 +130,10 @@ enum SystemInfo {
         return L("unavailable")
     }
 
-    /// Usa o networkQuality nativo do macOS (leva cerca de 15 a 25 segundos).
+    /// Uses the native macOS networkQuality (takes about 15 to 25 seconds).
     static func ooklaPath() -> String? {
         for p in ["/opt/homebrew/bin/speedtest", "/usr/local/bin/speedtest"] where FileManager.default.isExecutableFile(atPath: p) {
-            // confirma que e o CLI da Ookla (e nao o speedtest-cli de terceiros)
+            // confirms it is the Ookla CLI (not the third-party speedtest-cli)
             let v = Engine.sh("'\(p)' --version 2>&1").out
             if v.contains("Ookla") { return p }
         }
@@ -164,7 +164,7 @@ enum SystemInfo {
         return SpeedResult(down: dl / 1_000_000, up: ul / 1_000_000, rtt: rtt)
     }
 
-    // MARK: Disco
+    // MARK: Disk
 
     static func duGB(_ path: String) -> Double {
         let out = Engine.sh("du -sk '\(path)' 2>/dev/null | awk '{print $1}'").out
@@ -172,7 +172,7 @@ enum SystemInfo {
         return kb / 1_048_576
     }
 
-    /// Analisa o uso do disco por categoria. Pode levar de 1 a 3 minutos.
+    /// Analyzes disk usage by category. Can take 1 to 3 minutes.
     static func diskCategories(progress: @escaping (DiskCategory) -> Void) -> [DiskCategory] {
         let home = Engine.home
         var result: [DiskCategory] = []

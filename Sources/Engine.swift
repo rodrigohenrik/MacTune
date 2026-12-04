@@ -1,7 +1,7 @@
 import Foundation
 import AppKit
 
-// MARK: - Definicao das funcoes
+// MARK: - Task definitions
 
 struct CleanTask: Identifiable, Hashable {
     let id: String
@@ -66,7 +66,7 @@ struct AppGroup: Identifiable {
 }
 
 struct LaunchItem: Identifiable {
-    let id: String          // nome do arquivo
+    let id: String          // file name
     let label: String
     var enabled: Bool
     let url: URL
@@ -77,7 +77,7 @@ struct BigFile: Identifiable {
     let size: Int64
 }
 
-// MARK: - Motor
+// MARK: - Engine
 
 enum Engine {
     static let fm = FileManager.default
@@ -112,7 +112,7 @@ enum Engine {
         return false
     }
 
-    /// So permite mexer dentro do HOME e nunca no proprio HOME.
+    /// Only allows touching paths inside HOME, never HOME itself.
     static func isSafe(_ url: URL) -> Bool {
         let p = url.standardizedFileURL.path
         let h = home.standardizedFileURL.path
@@ -124,7 +124,7 @@ enum Engine {
         return items.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true }
     }
 
-    // MARK: arquivos
+    // MARK: files
 
     static func dirSize(_ dir: URL) -> Int64 {
         guard let en = fm.enumerator(at: dir,
@@ -169,7 +169,7 @@ enum Engine {
         }
     }
 
-    /// Apaga (ou so mede) arquivos mais antigos que N dias. Retorna bytes.
+    /// Deletes (or only measures) files older than N days. Returns bytes.
     static func cleanOld(_ dir: URL, days: Int, apply: Bool) -> Int64 {
         guard isSafe(dir), fm.fileExists(atPath: dir.path) else { return 0 }
         let files = oldFiles(in: dir, days: days)
@@ -181,7 +181,7 @@ enum Engine {
         return total
     }
 
-    /// Esvazia o conteudo de uma pasta (a pasta em si permanece).
+    /// Empties a folder's contents (the folder itself stays).
     static func clearContents(_ dir: URL, apply: Bool) -> Int64 {
         guard isSafe(dir), fm.fileExists(atPath: dir.path) else { return 0 }
         let size = dirSize(dir)
@@ -236,9 +236,9 @@ enum Engine {
         runAppleScript("tell application \"Finder\" to empty trash")
     }
 
-    // MARK: tarefas
+    // MARK: tasks
 
-    /// Executa (apply = true) ou simula uma tarefa. Retorna bytes e uma nota.
+    /// Runs (apply = true) or simulates a task. Returns bytes and a note.
     static func perform(_ id: String, days: Int, running: Set<String>, apply: Bool) -> (Int64, String) {
         let lib = home.appendingPathComponent("Library")
         switch id {
@@ -317,7 +317,7 @@ enum Engine {
         }
     }
 
-    // MARK: processos
+    // MARK: processes
 
     static func topProcesses(limit: Int = 15) -> [ProcInfo] {
         let out = sh("ps -Ao pid=,rss=,comm= -m | head -\(limit)").out
@@ -331,12 +331,12 @@ enum Engine {
         return list
     }
 
-    // MARK: inicializacao
+    // MARK: startup
 
     static var agentsDir: URL { home.appendingPathComponent("Library/LaunchAgents") }
     static var disabledDir: URL { home.appendingPathComponent("Library/LaunchAgents.disabled") }
 
-    /// Agrupa todos os processos por aplicativo (ex.: o Brave e seus dezenas de helpers viram uma linha).
+    /// Groups all processes by application (e.g. Brave and its dozens of helpers become one row).
     static func groupedProcesses() -> (groups: [AppGroup], total: Int) {
         let out = sh("ps -Ao pid=,rss=,comm=").out
         var mb: [String: Int] = [:]
@@ -389,7 +389,7 @@ enum Engine {
         return items.sorted { $0.label.lowercased() < $1.label.lowercased() }
     }
 
-    /// Move o plist entre as pastas. Retorna mensagem de erro ou nil.
+    /// Moves the plist between folders. Returns an error message or nil.
     static func setLaunchItem(_ item: LaunchItem, enabled: Bool) -> String? {
         let uid = getuid()
         do {
@@ -409,7 +409,7 @@ enum Engine {
         }
     }
 
-    // MARK: arquivos grandes
+    // MARK: large files
 
     static func largeFiles(minMB: Int) -> [BigFile] {
         let minBytes = Int64(minMB) * 1_048_576

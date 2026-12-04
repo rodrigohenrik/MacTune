@@ -2,7 +2,7 @@ import SwiftUI
 import Charts
 import AppKit
 
-// MARK: - Navegacao
+// MARK: - Navigation
 
 enum Pane: String, CaseIterable, Identifiable {
     case overview = "Overview"
@@ -126,7 +126,7 @@ struct Sidebar: View {
     }
 }
 
-// MARK: - Visao geral
+// MARK: - Overview
 
 struct Insight: Identifiable {
     let id = UUID()
@@ -294,7 +294,7 @@ struct MacInfoCard: View {
     }
 }
 
-// MARK: - Desempenho
+// MARK: - Performance
 
 struct PerformanceView: View {
     @EnvironmentObject var monitor: Monitor
@@ -359,7 +359,7 @@ struct PerformanceView: View {
     }
 }
 
-// MARK: - Rede
+// MARK: - Network
 
 struct NetworkView: View {
     @EnvironmentObject var monitor: Monitor
@@ -509,7 +509,7 @@ struct NetworkView: View {
     }
 }
 
-// MARK: - Disco
+// MARK: - Disk
 
 struct DiskView: View {
     @EnvironmentObject var monitor: Monitor

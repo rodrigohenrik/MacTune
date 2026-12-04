@@ -1,4 +1,4 @@
-# Gera o fundo da janela do instalador (660x420 pt) em 1x e 2x.
+# Generates the installer window background (660x420 pt) at 1x and 2x.
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import sys
 
@@ -19,7 +19,7 @@ def render(scale):
             px[x, y] = c
     d = ImageDraw.Draw(img, "RGBA")
 
-    # halo suave atras dos icones (mascara borrada, cor solida: sem borda escura)
+    # soft halo behind the icons (blurred mask, solid color: no dark edge)
     for cx, col in ((LEFT_X, (70, 215, 245)), (RIGHT_X, (150, 135, 255))):
         mask = Image.new("L", (w, h), 0)
         r = 95 * S
@@ -28,7 +28,7 @@ def render(scale):
         img.paste(Image.new("RGB", (w, h), col), (0, 0), mask)
     d = ImageDraw.Draw(img, "RGBA")
 
-    # seta tracejada com ponta, de um icone ao outro
+    # dashed arrow with a head, from one icon to the other
     y0 = (ICON_Y - 10) * S
     x1, x2 = 265 * S, 395 * S
     col = (62, 76, 110, 255)

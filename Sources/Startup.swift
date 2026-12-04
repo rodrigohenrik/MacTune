@@ -2,7 +2,7 @@ import Foundation
 import AppKit
 import SwiftUI
 
-// MARK: - Modelo
+// MARK: - Model
 
 struct StartItem: Identifiable {
     enum Kind: String {
@@ -18,12 +18,12 @@ struct StartItem: Identifiable {
     var legacyURL: URL? = nil
 }
 
-// MARK: - Agentes (launchd)
+// MARK: - Agents (launchd)
 
 enum Startup {
     static let fm = FileManager.default
 
-    /// Le o banco de overrides do launchd (o mesmo que os Ajustes do Sistema usam).
+    /// Reads the launchd overrides database (the same one System Settings uses).
     static func disabledMap() -> [String: Bool] {
         let out = Engine.sh("launchctl print-disabled gui/\(getuid())").out
         var map: [String: Bool] = [:]
@@ -61,7 +61,7 @@ enum Startup {
                                    kind: .userAgent, enabled: map[label] != true, canToggle: true, url: url))
         }
 
-        // Arquivos movidos por versoes anteriores do MacTune.
+        // Files moved by earlier MacTune versions.
         let userNames = Set(items.compactMap { $0.url?.lastPathComponent })
         for (url, label) in plists(in: Engine.disabledDir) where !userNames.contains(url.lastPathComponent) {
             seen.insert(label)
@@ -87,7 +87,7 @@ enum Startup {
         return items.sorted { $0.label.lowercased() < $1.label.lowercased() }
     }
 
-    /// Liga ou desliga pelo launchd, sem mover arquivos. Retorna mensagem de erro ou nil.
+    /// Enables or disables through launchd, without moving files. Returns an error message or nil.
     static func set(_ item: StartItem, enabled on: Bool) -> String? {
         let uid = getuid()
         var plist = item.url
@@ -97,7 +97,7 @@ enum Startup {
             let dest = Engine.agentsDir.appendingPathComponent(legacy.lastPathComponent)
             do {
                 if fm.fileExists(atPath: dest.path) {
-                    try fm.trashItem(at: legacy, resultingItemURL: nil)   // copia antiga duplicada vai para a Lixeira
+                    try fm.trashItem(at: legacy, resultingItemURL: nil)   // old duplicate copy goes to the Trash
                 } else {
                     try fm.moveItem(at: legacy, to: dest)
                 }
@@ -121,7 +121,7 @@ enum Startup {
     }
 }
 
-// MARK: - Itens de login (System Events)
+// MARK: - Login items (System Events)
 
 @MainActor
 enum LoginItems {
@@ -224,7 +224,7 @@ final class StartupModel: ObservableObject {
     }
 }
 
-// MARK: - Tela
+// MARK: - View
 
 struct StartRow: View {
     let item: StartItem

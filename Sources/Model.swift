@@ -33,7 +33,7 @@ final class AppModel: ObservableObject {
 
     private func add(_ line: String) { log.append(line) }
 
-    /// Simulacao: mede quanto seria liberado, sem apagar nada.
+    /// Dry run: measures how much would be freed, without deleting anything.
     func scan() {
         guard !busy else { return }
         busy = true
@@ -62,7 +62,7 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// Executa as funcoes marcadas.
+    /// Runs the selected tasks.
     func run() {
         guard !busy else { return }
         busy = true

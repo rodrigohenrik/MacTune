@@ -2,7 +2,7 @@ import SwiftUI
 import Charts
 import AppKit
 
-// MARK: - Tema escuro
+// MARK: - Dark theme
 
 enum Theme {
     static let bg = Color(red: 0.043, green: 0.055, blue: 0.078)
@@ -89,7 +89,7 @@ struct GhostButtonStyle: ButtonStyle {
     }
 }
 
-// MARK: - Medidor circular
+// MARK: - Ring gauge
 
 struct RingGauge: View {
     let value: Double
@@ -120,7 +120,7 @@ struct RingGauge: View {
     }
 }
 
-// MARK: - Graficos
+// MARK: - Charts
 
 struct SeriesData: Identifiable {
     let id: String
@@ -219,7 +219,7 @@ struct RangePicker: View {
     }
 }
 
-// MARK: - Formatacao
+// MARK: - Formatting
 
 extension Fmt {
     static func rate(_ bytesPerSec: Double) -> String {
@@ -229,7 +229,7 @@ extension Fmt {
     static func pct(_ v: Double) -> String { String(format: "%.0f%%", v) }
 }
 
-// MARK: - Rolagem com aviso
+// MARK: - Scroll with hint
 
 struct ScrollMetrics: PreferenceKey {
     struct Value: Equatable {
@@ -240,7 +240,7 @@ struct ScrollMetrics: PreferenceKey {
     static func reduce(value: inout Value, nextValue: () -> Value) { value = nextValue() }
 }
 
-/// ScrollView que mostra um aviso L("Scroll for more") quando ha conteudo abaixo da area visivel.
+/// ScrollView that shows a "Scroll for more" hint when there is content below the visible area.
 struct ScrollPage<Content: View>: View {
     @ViewBuilder var content: Content
     @State private var contentH: CGFloat = 0
@@ -297,10 +297,10 @@ struct ScrollPage<Content: View>: View {
     }
 }
 
-// MARK: - Relogio
+// MARK: - Clock
 
 enum AppLang {
-    /// Idioma em uso (definido na abertura do app: sistema ou escolha do usuario).
+    /// Language in use (set when the app opens: system or the user's choice).
     static var code: String { Bundle.main.preferredLocalizations.first ?? "en" }
     static var isPT: Bool { code.hasPrefix("pt") }
 }
@@ -374,7 +374,7 @@ struct ClockCard: View {
     var compact = false
     var longDate = false
 
-    /// autoupdatingCurrent acompanha mudancas de fuso do sistema (viagem, ajuste automatico) sem reiniciar o app.
+    /// autoupdatingCurrent follows system timezone changes (travel, automatic adjustment) without restarting the app.
     private static func currentZone() -> TimeZone { TimeZone.autoupdatingCurrent }
 
     var body: some View {
@@ -396,7 +396,7 @@ struct ClockCard: View {
     }
 }
 
-// MARK: - Janela
+// MARK: - Window
 
 struct WindowConfigurator: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView {

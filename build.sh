@@ -1,6 +1,6 @@
 #!/bin/bash
-# Compila o MacTune, gera o .app (assinatura local) e o DMG.
-# Requer: Xcode Command Line Tools (swiftc, codesign, hdiutil, iconutil).
+# Builds MacTune, creates the .app (local signature) and the DMG.
+# Requires: Xcode Command Line Tools (swiftc, codesign, hdiutil, iconutil).
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -12,29 +12,29 @@ ARCH="$(uname -m)"
 rm -rf "$BUILD" "$DIST"
 mkdir -p "$BUILD/$APP.app/Contents/MacOS" "$BUILD/$APP.app/Contents/Resources" "$DIST"
 
-echo "==> Compilando ($ARCH)"
+echo "==> Compiling ($ARCH)"
 swiftc -O -swift-version 5 -parse-as-library \
   -target "${ARCH}-apple-macos13.0" \
   -o "$BUILD/$APP.app/Contents/MacOS/$APP" Sources/*.swift
 
 cp Info.plist "$BUILD/$APP.app/Contents/Info.plist"
 for d in Resources/*.lproj; do
-  plutil -lint "$d"/*.strings >/dev/null || { echo "strings invalidas em $d"; exit 1; }
+  plutil -lint "$d"/*.strings >/dev/null || { echo "invalid strings in $d"; exit 1; }
   cp -R "$d" "$BUILD/$APP.app/Contents/Resources/"
 done
 
-echo "==> Gerando icone"
+echo "==> Generating icon"
 if swift Tools/make_icon.swift "$BUILD/AppIcon.iconset" 2>/dev/null &&
    iconutil -c icns "$BUILD/AppIcon.iconset" -o "$BUILD/$APP.app/Contents/Resources/AppIcon.icns" 2>/dev/null; then
-  echo "    icone criado"
+  echo "    icon created"
 else
-  echo "    (icone ignorado)"
+  echo "    (icon skipped)"
 fi
 
-echo "==> Assinando localmente (ad-hoc)"
+echo "==> Signing locally (ad-hoc)"
 codesign --force --deep --sign - "$BUILD/$APP.app"
 
-echo "==> Criando DMG (janela de instalacao)"
+echo "==> Creating DMG (installer window)"
 STAGE="$BUILD/dmg"
 RW="$BUILD/rw.dmg"
 WIN_W=660; WIN_H=420
@@ -42,7 +42,7 @@ mkdir -p "$STAGE/.background"
 cp -R "$BUILD/$APP.app" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
 
-# Fundo com seta (1x + 2x num unico TIFF para telas Retina)
+# Background with arrow (1x + 2x in a single TIFF for Retina screens)
 BG_OK=0
 if command -v python3 >/dev/null && python3 -c "import PIL" 2>/dev/null; then
   python3 Tools/make_bg.py "$BUILD" >/dev/null 2>&1 || cp Tools/background.png Tools/background@2x.png "$BUILD/"
@@ -61,8 +61,8 @@ SetFile -a C "$MNT" 2>/dev/null || true
 
 STYLED=0
 if [ "$BG_OK" = 1 ]; then
-  # centraliza na tela principal
-  perl -e 'alarm 90; exec @ARGV' osascript <<OSA && STYLED=1 || echo "    (estilo da janela ignorado: autorize o Finder se o macOS pedir)"
+  # center on the main screen
+  perl -e 'alarm 90; exec @ARGV' osascript <<OSA && STYLED=1 || echo "    (window style skipped: allow Finder access if macOS asks)"
 tell application "Finder"
   set sb to bounds of window of desktop
   set sw to item 3 of sb
@@ -97,9 +97,9 @@ hdiutil detach "$MNT" >/dev/null 2>&1 || { sleep 3; hdiutil detach "$MNT" -force
 rm -f "$DIST/$APP.dmg"
 hdiutil convert "$RW" -format UDZO -imagekey zlib-level=9 -o "$DIST/$APP.dmg" >/dev/null
 rm -f "$RW"
-echo "    janela estilizada: $STYLED"
+echo "    styled window: $STYLED"
 
 cp -R "$BUILD/$APP.app" "$DIST/"
-echo "Pronto:"
+echo "Done:"
 echo "  $DIST/$APP.app"
 echo "  $DIST/$APP.dmg"

@@ -25,7 +25,7 @@ final class OptimizeModel: ObservableObject {
     @Published var afterDate = Date()
     @Published var remeasuring = false
 
-    /// Mede de novo (mostra se o ganho de memoria se manteve).
+    /// Measures again (shows whether the memory gain held).
     func remeasure() {
         guard !remeasuring else { return }
         remeasuring = true
@@ -120,7 +120,7 @@ final class OptimizeModel: ObservableObject {
             done += 1; advance(done, total); await pause()
 
             set("after", .running)
-            try? await Task.sleep(nanoseconds: 2_500_000_000)   // deixa a memoria assentar
+            try? await Task.sleep(nanoseconds: 2_500_000_000)   // let memory settle
             let a = await Task.detached { Optimizer.snapshot() }.value
             after = a
             afterDate = a.date
@@ -138,7 +138,7 @@ final class OptimizeModel: ObservableObject {
     }
 }
 
-// MARK: - Tela
+// MARK: - View
 
 struct OptimizeView: View {
     @StateObject private var m = OptimizeModel()

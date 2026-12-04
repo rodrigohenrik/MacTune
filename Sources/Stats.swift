@@ -8,10 +8,10 @@ struct SystemStats {
     var swapUsedGB = 0.0
     var diskFreeGB = 0.0
     var diskTotalGB = 0.0
-    var freeGB = 0.0          // paginas livres
-    var availGB = 0.0         // livres + inativas (recuperaveis)
-    var freePct = 100.0       // % livre segundo o kernel (kern.memorystatus_level)
-    var pressureLevel = 1     // 1 normal, 2 atencao, 4 critica
+    var freeGB = 0.0          // free pages
+    var availGB = 0.0         // free + inactive (reclaimable)
+    var freePct = 100.0       // % free according to the kernel (kern.memorystatus_level)
+    var pressureLevel = 1     // 1 normal, 2 warning, 4 critical
 }
 
 enum Stats {

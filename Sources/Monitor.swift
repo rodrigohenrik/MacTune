@@ -4,7 +4,7 @@ import IOKit
 import SwiftUI
 import AppKit
 
-// MARK: - Modelos
+// MARK: - Models
 
 struct Sample: Codable, Identifiable {
     let t: Date
@@ -41,7 +41,7 @@ enum HistRange: String, CaseIterable, Identifiable {
     }
 }
 
-// MARK: - Coletores de baixo nivel
+// MARK: - Low-level collectors
 
 final class CPUSampler {
     private var prev: [[UInt32]] = []
@@ -154,7 +154,7 @@ final class DiskSampler {
     }
 }
 
-// MARK: - Monitor (amostragem + historico)
+// MARK: - Monitor (sampling + history)
 
 @MainActor
 final class Monitor: ObservableObject {
@@ -284,7 +284,7 @@ final class Monitor: ObservableObject {
         try? FileManager.default.removeItem(at: Monitor.historyURL)
     }
 
-    // MARK: series para os graficos
+    // MARK: chart series
 
     func samples(_ range: HistRange) -> [Sample] {
         if range == .live { return live }

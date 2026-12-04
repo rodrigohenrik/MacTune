@@ -1,6 +1,6 @@
 import AppKit
 
-// Gera um iconset simples (quadrado arredondado com gradiente e simbolo).
+// Generates a simple iconset (rounded square with gradient and symbol).
 let outDir = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "AppIcon.iconset"
 try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
 
