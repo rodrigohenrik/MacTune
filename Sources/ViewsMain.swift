@@ -191,7 +191,7 @@ struct OverviewView: View {
                 HStack(spacing: 0) {
                     RingGauge(value: l.cpu, title: "CPU", subtitle: L("%ld cores", monitor.cores.count), color: Theme.level(l.cpu), size: 84)
                     RingGauge(value: l.ram, title: L("Memory"),
-                              subtitle: String(format: "%.1f de %.0f GB", s.ramUsedGB, s.ramTotalGB), color: pressureColor(s), size: 84)
+                              subtitle: L("%.1f of %.0f GB", s.ramUsedGB, s.ramTotalGB), color: pressureColor(s), size: 84)
                     RingGauge(value: diskPct, title: L("Disk"),
                               subtitle: L("%.0f GB free", s.diskFreeGB), color: Theme.level(diskPct), size: 84)
                 }
@@ -236,7 +236,7 @@ struct OverviewView: View {
                 }
                 .frame(maxHeight: .infinity, alignment: .top).card()
                 VStack(alignment: .leading, spacing: 6) {
-                    CardTitle(title: L("Disk"), value: "L " + Fmt.rate(l.dr) + "  E " + Fmt.rate(l.dw),
+                    CardTitle(title: L("Disk"), value: L("R %@  W %@", Fmt.rate(l.dr), Fmt.rate(l.dw)),
                               legend: [(L("Read"), Theme.amber), (L("Write"), Theme.red)])
                     MultiChart(series: [
                         SeriesData(id: L("Read"), color: Theme.amber, points: monitor.points(\.dr, .live)),

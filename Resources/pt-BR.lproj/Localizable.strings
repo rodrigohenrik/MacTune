@@ -271,3 +271,5 @@
 "~/.cache folder" = "Pasta ~/.cache";
 "~/.npm/_cacache. npm rebuilds it on its own." = "~/.npm/_cacache. O npm recria sozinho.";
 "Connected (name hidden by macOS)" = "Conectado (nome oculto pelo macOS)";
+"%.1f of %.0f GB" = "%.1f de %.0f GB";
+"R %@  W %@" = "L %@  E %@";
