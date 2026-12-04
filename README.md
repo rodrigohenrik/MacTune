@@ -6,6 +6,20 @@ A native macOS app that monitors, diagnoses and maintains your Mac, in a dark in
 
 MacTune shows what is happening with CPU, memory, network and disk, cleans what macOS rebuilds on its own, uninstalls apps without leaving leftovers, manages startup items and warns you when something goes out of the ordinary. Every action that deletes files has a dry run first, and nothing is permanently removed without confirmation.
 
+## Screenshots
+
+The app interface in English (it also comes in Portuguese). Network details were blurred.
+
+![Overview](docs/overview.png)
+
+![Performance](docs/performance.png)
+
+![Network](docs/network.png)
+
+![Disk](docs/disk.png)
+
+![Cleaning](docs/cleaning.png)
+
 ## Features
 
 **Monitor**
@@ -34,7 +48,7 @@ MacTune shows what is happening with CPU, memory, network and disk, cleans what 
 
 ## Install
 
-1. Build the installer (see Build) and open `dist/MacTune.dmg`.
+1. Download `MacTune.dmg` from the [latest release](https://github.com/rodrigohenrik/MacTune/releases/latest), or build the installer (see Build) and open `dist/MacTune.dmg`.
 2. Drag MacTune to the Applications folder, as the installer window shows.
 3. On first launch macOS may block the app, because the signature is local (ad-hoc), without an Apple certificate. Right-click the app, choose Open and confirm. If the option does not appear, open the app once, then go to System Settings, Privacy & Security, Open Anyway.
 
@@ -113,7 +127,7 @@ Measures, runs the safe cleaning (no purge, DNS, Trash or animations, which need
 dist/MacTune.app/Contents/MacOS/MacTune --optimize-report ~/path/to/folder
 ```
 
-It writes `optimization-headless.txt` and `.json` to the given folder.
+It writes `otimizacao-headless.txt` and `.json` to the given folder.
 
 ## Where data lives
 
@@ -151,7 +165,7 @@ Sources/
 - Local signature: Gatekeeper asks for manual approval on first launch. Distributing without the warning requires an Apple Developer account to sign and notarize.
 - Temperature and fans are not read, because that needs a component with administrator privileges.
 - The code was developed and tested on an Intel Mac with macOS 15. Other environments were not tested.
-- The app interface is available in English and Brazilian Portuguese (Spanish is planned). Change it in Cleaning > Parameters > Language; it applies after a restart.
+- The interface is currently in Brazilian Portuguese only.
 
 ## Ideas for the future
 

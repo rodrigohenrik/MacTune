@@ -6,6 +6,20 @@ Aplicación nativa para macOS que monitorea, diagnostica y mantiene tu Mac, con 
 
 MacTune muestra qué ocurre con la CPU, la memoria, la red y el disco, limpia lo que macOS reconstruye por sí solo, desinstala apps sin dejar restos, gestiona los elementos de inicio y avisa cuando algo sale de lo normal. Toda acción que borra archivos tiene una simulación previa, y nada se elimina de forma definitiva sin confirmación.
 
+## Capturas de pantalla
+
+La interfaz de la app (aquí en inglés; también existe en portugués). Los datos de red están difuminados.
+
+![Resumen](docs/overview.png)
+
+![Rendimiento](docs/performance.png)
+
+![Red](docs/network.png)
+
+![Disco](docs/disk.png)
+
+![Limpieza](docs/cleaning.png)
+
 ## Funciones
 
 **Monitor**
@@ -34,7 +48,7 @@ MacTune muestra qué ocurre con la CPU, la memoria, la red y el disco, limpia lo
 
 ## Instalación
 
-1. Genera el instalador (ver Compilar) y abre `dist/MacTune.dmg`.
+1. Descarga `MacTune.dmg` desde la [última release](https://github.com/rodrigohenrik/MacTune/releases/latest), o genera el instalador (ver Compilar) y abre `dist/MacTune.dmg`.
 2. Arrastra MacTune a la carpeta Aplicaciones, como indica la ventana del instalador.
 3. En el primer arranque, macOS puede bloquear la app, porque la firma es local (ad-hoc), sin certificado de Apple. Haz clic derecho en la app, elige Abrir y confirma. Si la opción no aparece, abre la app una vez y ve a Ajustes del Sistema, Privacidad y seguridad, Abrir de todos modos.
 
@@ -113,7 +127,7 @@ Mide, ejecuta la limpieza segura (sin purga, DNS, Papelera ni animaciones, que p
 dist/MacTune.app/Contents/MacOS/MacTune --optimize-report ~/ruta/de/la/carpeta
 ```
 
-Genera `optimization-headless.txt` y `.json` en la carpeta indicada.
+Genera `otimizacao-headless.txt` y `.json` en la carpeta indicada.
 
 ## Dónde se guardan los datos
 
@@ -151,7 +165,7 @@ Sources/
 - Firma local: Gatekeeper pide aprobación manual en el primer arranque. Distribuir sin el aviso exige una cuenta Apple Developer para firmar y notarizar.
 - No se leen la temperatura ni los ventiladores, porque requieren un componente con privilegios de administrador.
 - El código se desarrolló y probó en un Mac Intel con macOS 15. No se probaron otros entornos.
-- La interfaz de la app está disponible en inglés y portugués de Brasil (español previsto). Cámbiala en Limpieza > Parámetros > Idioma; se aplica tras reiniciar.
+- La interfaz está por ahora solo en portugués de Brasil.
 
 ## Ideas para el futuro
 

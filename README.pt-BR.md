@@ -6,6 +6,20 @@ Aplicativo nativo para macOS que monitora, diagnostica e faz a manutenção do M
 
 O MacTune mostra o que está acontecendo com CPU, memória, rede e disco, limpa o que o macOS recria sozinho, desinstala apps sem deixar lixo, gerencia itens de inicialização e avisa quando algo sai do normal. Cada ação que apaga arquivos tem simulação prévia, e nada é removido de forma definitiva sem confirmação.
 
+## Capturas de tela
+
+A interface do app (aqui em inglês; também existe em português). Dados da rede foram ocultados.
+
+![Visão geral](docs/overview.png)
+
+![Desempenho](docs/performance.png)
+
+![Rede](docs/network.png)
+
+![Disco](docs/disk.png)
+
+![Limpeza](docs/cleaning.png)
+
 ## Recursos
 
 **Monitor**
@@ -34,7 +48,7 @@ O MacTune mostra o que está acontecendo com CPU, memória, rede e disco, limpa 
 
 ## Instalação
 
-1. Gere o instalador (veja Compilar) e abra `dist/MacTune.dmg`.
+1. Baixe o `MacTune.dmg` na [última release](https://github.com/rodrigohenrik/MacTune/releases/latest), ou gere o instalador (veja Compilar) e abra `dist/MacTune.dmg`.
 2. Arraste o MacTune para a pasta Aplicativos, como indica a janela do instalador.
 3. Na primeira abertura, o macOS pode bloquear o app, porque a assinatura é local (ad-hoc), sem certificado da Apple. Clique com o botão direito no app, escolha Abrir e confirme. Se não aparecer a opção, abra uma vez e vá em Ajustes do Sistema, Privacidade e Segurança, Abrir Mesmo Assim.
 
@@ -113,7 +127,7 @@ Mede, executa a limpeza segura (sem purge, DNS, Lixeira ou animações, que exig
 dist/MacTune.app/Contents/MacOS/MacTune --optimize-report ~/caminho/da/pasta
 ```
 
-Gera `optimization-headless.txt` e `.json` na pasta indicada.
+Gera `otimizacao-headless.txt` e `.json` na pasta indicada.
 
 ## Onde ficam os dados
 
@@ -151,7 +165,7 @@ Sources/
 - Assinatura local: o Gatekeeper pede a liberação manual na primeira abertura. Distribuir sem o aviso exige conta Apple Developer para assinar e notarizar.
 - Temperatura e ventoinhas não são lidas, porque exigem um componente com privilégio de administrador.
 - O código foi desenvolvido e testado em um Mac Intel com macOS 15. Outros ambientes não foram testados.
-- A interface do app está disponível em inglês e português do Brasil (espanhol previsto). Troque em Limpeza > Parâmetros > Idioma; vale após reiniciar.
+- Textos da interface apenas em português do Brasil.
 
 ## Ideias para o futuro
 
