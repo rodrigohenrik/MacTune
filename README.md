@@ -160,4 +160,4 @@ Sources/
 
 ## Licença
 
-[PolyForm Noncommercial 1.0.0](LICENSE). O código é aberto para leitura, estudo e uso pessoal ou sem fins comerciais. Uso comercial por terceiros não é permitido. Copyright (c) 2026 Rodrigo Henrik, veja o arquivo [NOTICE](NOTICE).
+[PolyForm Noncommercial 1.0.0](LICENSE.md). O código é aberto para leitura, estudo e uso pessoal ou sem fins comerciais. Uso comercial por terceiros não é permitido. Copyright (c) 2026 Rodrigo Henrik, veja o arquivo [NOTICE](NOTICE).
