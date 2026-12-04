@@ -1,42 +1,44 @@
 # MacTune
 
-Aplicativo nativo para macOS que monitora, diagnostica e faz a manutenção do Mac em uma interface escura. Escrito em SwiftUI, sem dependências externas, pensado para uso pessoal.
+**English** | [Português (BR)](README.pt-BR.md) | [Español](README.es.md)
 
-O MacTune mostra o que está acontecendo com CPU, memória, rede e disco, limpa o que o macOS recria sozinho, desinstala apps sem deixar lixo, gerencia itens de inicialização e avisa quando algo sai do normal. Cada ação que apaga arquivos tem simulação prévia, e nada é removido de forma definitiva sem confirmação.
+A native macOS app that monitors, diagnoses and maintains your Mac, in a dark interface. Written in SwiftUI, no external dependencies, built for personal use.
 
-## Recursos
+MacTune shows what is happening with CPU, memory, network and disk, cleans what macOS rebuilds on its own, uninstalls apps without leaving leftovers, manages startup items and warns you when something goes out of the ordinary. Every action that deletes files has a dry run first, and nothing is permanently removed without confirmation.
+
+## Features
 
 **Monitor**
 
-- **Visão geral:** anéis de CPU, memória e disco, saúde do sistema, gráficos ao vivo e ficha do Mac (modelo, processador, memória, vídeo, resolução, SSD).
-- **Desempenho:** histórico de CPU, memória e swap (ao vivo, 1 hora, 24 horas, 7 dias) e carga por núcleo.
-- **Rede:** velocidade em tempo real, latência, IP local e público, Wi-Fi, e teste de velocidade (Apple ou Ookla).
-- **Disco:** espaço livre, leitura e escrita ao vivo e mapa de uso por categoria.
-- **Barra de menus:** percentual de memória no ícone e popup com relógio, CPU, memória, swap, disco, rede e atalhos.
+- **Overview:** CPU, memory and disk gauges, system health, live charts and a Mac info card (model, processor, memory, graphics, resolution, SSD).
+- **Performance:** history for CPU, memory and swap (live, 1 hour, 24 hours, 7 days) and per-core load.
+- **Network:** real-time speed, latency, local and public IP, Wi-Fi, and a speed test (Apple or Ookla).
+- **Disk:** free space, live read and write, and a usage map by category.
+- **Menu bar:** memory percentage in the icon and a popup with clock, CPU, memory, swap, disk, network and shortcuts.
 
-**Ferramentas**
+**Tools**
 
-- **Otimizar:** botão na Visão geral que executa as funções marcadas com animação por etapas e mostra uma tabela antes e depois (swap, RAM, processos, disco). Salva um relatório em texto.
-- **Limpeza:** caches de apps, logs, `~/.cache`, Lixeira, npm, Xcode DerivedData, Homebrew, Docker/Colima, purge de memória, DNS e redução de animações. Tem modo Simular.
-- **Processos:** memória agrupada por aplicativo (todos os helpers de um app somados) e opção de encerrar o app inteiro.
-- **Inicialização:** itens de login, agentes de usuário, agentes do sistema e itens registrados por apps, com chave para ligar e desligar.
-- **Desinstalar:** move o app e os restos da Biblioteca para a Lixeira, com seleção dos arquivos.
-- **Arquivos grandes:** procura em Downloads, Desktop, Documents e Movies e abre no Finder. Não apaga nada.
-- **Alertas:** notificações para swap alto, pouco espaço em disco, CPU alta por 3 minutos e pressão de memória crítica.
+- **Optimize:** a button on the Overview that runs the selected functions with step-by-step animation and shows a before and after table (swap, RAM, processes, disk). It saves a text report.
+- **Cleaning:** app caches, logs, `~/.cache`, Trash, npm, Xcode DerivedData, Homebrew, Docker/Colima, memory purge, DNS and reduced animations. Includes a Simulate mode.
+- **Processes:** memory grouped by application (all helpers of an app added together) with an option to quit the whole app.
+- **Startup:** login items, user agents, system agents and items registered by apps, each with an on/off switch.
+- **Uninstall:** moves the app and its Library leftovers to the Trash, with file-by-file selection.
+- **Large files:** searches Downloads, Desktop, Documents and Movies and reveals results in Finder. It never deletes anything.
+- **Alerts:** notifications for high swap, low disk space, sustained high CPU (3 minutes) and critical memory pressure.
 
-## Requisitos
+## Requirements
 
-- macOS 13 ou mais recente.
-- Para compilar: Xcode Command Line Tools (`xcode-select --install`). Não precisa do Xcode completo.
-- O `build.sh` compila para a arquitetura da máquina em que roda. Um build Intel roda em Apple Silicon via Rosetta.
+- macOS 13 or later.
+- To build: Xcode Command Line Tools (`xcode-select --install`). Full Xcode is not required.
+- `build.sh` builds for the architecture of the machine it runs on. An Intel build runs on Apple Silicon through Rosetta.
 
-## Instalação
+## Install
 
-1. Gere o instalador (veja Compilar) e abra `dist/MacTune.dmg`.
-2. Arraste o MacTune para a pasta Aplicativos, como indica a janela do instalador.
-3. Na primeira abertura, o macOS pode bloquear o app, porque a assinatura é local (ad-hoc), sem certificado da Apple. Clique com o botão direito no app, escolha Abrir e confirme. Se não aparecer a opção, abra uma vez e vá em Ajustes do Sistema, Privacidade e Segurança, Abrir Mesmo Assim.
+1. Build the installer (see Build) and open `dist/MacTune.dmg`.
+2. Drag MacTune to the Applications folder, as the installer window shows.
+3. On first launch macOS may block the app, because the signature is local (ad-hoc), without an Apple certificate. Right-click the app, choose Open and confirm. If the option does not appear, open the app once, then go to System Settings, Privacy & Security, Open Anyway.
 
-## Compilar
+## Build
 
 ```bash
 git clone https://github.com/rodrigohenrik/MacTune.git
@@ -45,42 +47,42 @@ chmod +x build.sh
 ./build.sh
 ```
 
-O script compila com `swiftc`, monta o `.app`, gera o ícone, assina localmente e cria o DMG com janela de instalação. A saída fica em `dist/`.
+The script compiles with `swiftc`, assembles the `.app`, generates the icon, signs locally and creates the DMG with an installer window. Output goes to `dist/`.
 
-Para checar só os tipos, sem gerar o app:
+To type-check only, without generating the app:
 
 ```bash
 swiftc -swift-version 5 -parse-as-library -target x86_64-apple-macos13.0 -typecheck Sources/*.swift
 ```
 
-O fundo do instalador (`Tools/background.png` e `Tools/background@2x.png`) é gerado por `Tools/make_bg.py`, que usa Pillow. O build usa os PNGs já versionados quando o Pillow não está instalado.
+The installer background (`Tools/background.png` and `Tools/background@2x.png`) is generated by `Tools/make_bg.py`, which uses Pillow. The build uses the committed PNGs when Pillow is not installed.
 
-## Permissões
+## Permissions
 
-O macOS pede cada uma na hora em que a função é usada:
+macOS asks for each one when the feature is first used:
 
-- **Automação (System Events):** ler e alterar itens de login na tela Inicialização.
-- **Automação (Finder):** esvaziar a Lixeira.
-- **Notificações:** alertas.
-- **Administrador:** só para purge de memória e limpeza de DNS. O app usa o diálogo padrão do macOS e nunca vê a senha.
-- **Acesso a pastas (Documentos, Downloads, Desktop):** análise de disco e Arquivos grandes.
+- **Automation (System Events):** read and change login items in the Startup screen.
+- **Automation (Finder):** empty the Trash.
+- **Notifications:** alerts.
+- **Administrator:** only for memory purge and DNS flush. The app uses the standard macOS dialog and never sees your password.
+- **Folder access (Documents, Downloads, Desktop):** disk analysis and Large files.
 
-## Segurança: o que o app apaga
+## Safety: what the app deletes
 
-- Só remove caches que o sistema ou o app recriam sozinhos, com mais de N dias (padrão 7, configurável).
-- Pula caches de apps que estão abertos e uma lista de pastas protegidas (modelos de IA, Playwright, Colima, Homebrew e outras). Dá para adicionar pastas à lista na tela Limpeza.
-- Nunca toca em `com.apple.*`, documentos, projetos ou volumes do Docker.
-- Desinstalar move para a Lixeira, nunca apaga direto. Apps da Apple e do sistema são protegidos.
-- Inicialização usa `launchctl enable/disable`. Nenhum arquivo é movido ou removido.
-- Esvaziar a Lixeira é permanente e vem desligado por padrão.
-- Funções marcadas por padrão: caches de apps, logs, `~/.cache`, npm, Xcode DerivedData e Homebrew.
+- It only removes caches that the system or the app rebuilds on its own, older than N days (default 7, configurable).
+- It skips caches of running apps and a list of protected folders (AI models, Playwright, Colima, Homebrew and others). You can add folders to the list in the Cleaning screen.
+- It never touches `com.apple.*`, documents, projects or Docker volumes.
+- Uninstall moves to the Trash and never deletes directly. Apple and system apps are protected.
+- Startup uses `launchctl enable/disable`. No file is moved or removed.
+- Emptying the Trash is permanent and is off by default.
+- Functions on by default: app caches, logs, `~/.cache`, npm, Xcode DerivedData and Homebrew.
 
-## Teste de velocidade
+## Speed test
 
-Dois motores, escolhidos na tela Rede:
+Two engines, chosen in the Network screen:
 
-- **Apple:** usa o `networkQuality` nativo do macOS. Não precisa instalar nada.
-- **Ookla:** usa o Speedtest CLI oficial, se estiver instalado. O app não embute o binário. Instalação:
+- **Apple:** uses the native macOS `networkQuality` tool. Nothing to install.
+- **Ookla:** uses the official Speedtest CLI, if installed. The app does not bundle the binary. Install:
 
   ```bash
   brew tap teamookla/speedtest
@@ -88,76 +90,76 @@ Dois motores, escolhidos na tela Rede:
   brew install speedtest
   ```
 
-  Os termos da Ookla restringem o CLI a uso pessoal e não comercial, e redistribuí-lo exige licença própria. Confira os termos oficiais antes de usar de outra forma.
+  Ookla's terms restrict the CLI to personal, noncommercial use, and redistributing it requires its own license. Check the official terms before using it any other way.
 
-## Impacto real da otimização
+## Measured impact of the optimization
 
-Medido em um iMac de 2017 com 8 GB de RAM, comparando o estado antes e depois de uma rodada:
+Measured on a 2017 iMac with 8 GB of RAM, comparing the state before and after a run:
 
-| Métrica | Limpeza sem purge | Limpeza com purge |
+| Metric | Cleaning without purge | Cleaning with purge |
 |---|---|---|
-| Espaço liberado | 194 MB | 176 MB |
-| RAM em uso | sem mudança | menos 0,54 GB |
-| Swap | sem mudança | sem mudança |
-| Pressão de memória | normal | normal |
+| Space freed | 194 MB | 176 MB |
+| RAM in use | no change | 0.54 GB less |
+| Swap | no change | no change |
+| Memory pressure | normal | normal |
 
-Limpar caches libera disco, mas não deixa o Mac mais rápido. O macOS recria os caches, e logo após apagá-los o Spotlight pode reindexar por alguns minutos. O purge devolve memória de forma temporária, porque descarta o cache de arquivos que o sistema volta a montar. O ganho duradouro vem de encerrar apps pesados, desligar itens de inicialização que você não usa e, no limite, de mais RAM. O MacTune serve para enxergar isso com números, não para prometer milagre.
+Cleaning caches frees disk space, but it does not make the Mac faster. macOS rebuilds caches, and right after deleting them Spotlight may reindex for a few minutes. Purge returns memory only temporarily, because it discards the file cache that the system builds again. The lasting gains come from quitting heavy apps, turning off startup items you do not use and, in the end, more RAM. MacTune is meant to show this with numbers, not to promise miracles.
 
-## Linha de comando
+## Command line
 
-Mede, executa a limpeza segura (sem purge, DNS, Lixeira ou animações, que exigem senha ou são permanentes) e mede de novo, sem abrir a janela:
+Measures, runs the safe cleaning (no purge, DNS, Trash or animations, which need a password or are permanent) and measures again, without opening the window:
 
 ```bash
-dist/MacTune.app/Contents/MacOS/MacTune --optimize-report ~/caminho/da/pasta
+dist/MacTune.app/Contents/MacOS/MacTune --optimize-report ~/path/to/folder
 ```
 
-Gera `otimizacao-headless.txt` e `.json` na pasta indicada.
+It writes `otimizacao-headless.txt` and `.json` to the given folder.
 
-## Onde ficam os dados
+## Where data lives
 
-- Histórico de 7 dias: `~/Library/Application Support/MacTune/history.json`
-- Relatórios de otimização: `~/Library/Application Support/MacTune/reports/`
-- Preferências: `defaults read com.rodrigohenrik.mactune`
+- 7-day history: `~/Library/Application Support/MacTune/history.json`
+- Optimization reports: `~/Library/Application Support/MacTune/reports/`
+- Preferences: `defaults read com.rodrigohenrik.mactune`
 
-Nada é enviado para a internet. As únicas consultas externas são o IP público (`api.ipify.org`, só quando você clica) e o teste de velocidade, que você inicia.
+Nothing is sent to the internet. The only external requests are the public IP lookup (`api.ipify.org`, only when you click) and the speed test, which you start yourself.
 
-## Estrutura
+## Structure
 
 ```
-Info.plist              Metadados do app (versão 1.0, bundle id)
-build.sh                Compila, assina e gera o DMG
-Tools/                  Gerador do ícone e do fundo do instalador
+Info.plist              App metadata (version 1.0, bundle id)
+build.sh                Builds, signs and creates the DMG
+Tools/                  Icon and installer background generators
 Sources/
-  MacTuneApp.swift      Entrada, janela, barra de menus, modo headless
-  Monitor.swift         Amostragem (CPU, rede, disco) e histórico
-  Stats.swift           Memória, swap, disco e pressão de memória
-  SystemInfo.swift      Ficha do Mac, rede, Wi-Fi, teste de velocidade
-  Engine.swift          Funções de limpeza e agrupamento de processos
-  Model.swift           Estado da tela Limpeza
-  Optimizer.swift       Medição antes e depois e relatório
-  OptimizeView.swift    Tela animada de otimização
-  Alerts.swift          Notificações
-  Startup.swift         Inicialização
-  Uninstaller.swift     Desinstalador
-  ViewsCore.swift       Tema, componentes, gráficos
-  ViewsMain.swift       Visão geral, Desempenho, Rede, Disco
-  Views.swift           Limpeza, Processos, Arquivos grandes, Desinstalar, popup
+  MacTuneApp.swift      Entry point, window, menu bar, headless mode
+  Monitor.swift         Sampling (CPU, network, disk) and history
+  Stats.swift           Memory, swap, disk and memory pressure
+  SystemInfo.swift      Mac info, network, Wi-Fi, speed test
+  Engine.swift          Cleaning functions and process grouping
+  Model.swift           Cleaning screen state
+  Optimizer.swift       Before and after measurement and report
+  OptimizeView.swift    Animated optimization screen
+  Alerts.swift          Notifications
+  Startup.swift         Startup items
+  Uninstaller.swift     Uninstaller
+  ViewsCore.swift       Theme, components, charts
+  ViewsMain.swift       Overview, Performance, Network, Disk
+  Views.swift           Cleaning, Processes, Large files, Uninstall, popup
 ```
 
-## Limitações conhecidas
+## Known limitations
 
-- Assinatura local: o Gatekeeper pede a liberação manual na primeira abertura. Distribuir sem o aviso exige conta Apple Developer para assinar e notarizar.
-- Temperatura e ventoinhas não são lidas, porque exigem um componente com privilégio de administrador.
-- O código foi desenvolvido e testado em um Mac Intel com macOS 15. Outros ambientes não foram testados.
-- Textos da interface apenas em português do Brasil.
+- Local signature: Gatekeeper asks for manual approval on first launch. Distributing without the warning requires an Apple Developer account to sign and notarize.
+- Temperature and fans are not read, because that needs a component with administrator privileges.
+- The code was developed and tested on an Intel Mac with macOS 15. Other environments were not tested.
+- The interface is currently in Brazilian Portuguese only.
 
-## Ideias para o futuro
+## Ideas for the future
 
-- Build universal (Intel e Apple Silicon).
-- Limpeza agendada com resumo semanal.
-- Busca de instaladores esquecidos e arquivos duplicados.
-- Assinatura e notarização.
+- Universal build (Intel and Apple Silicon).
+- Scheduled cleaning with a weekly summary.
+- Search for forgotten installers and duplicate files.
+- Signing and notarization.
 
-## Licença
+## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE.md). O código é aberto para leitura, estudo e uso pessoal ou sem fins comerciais. Uso comercial por terceiros não é permitido. Copyright (c) 2026 Rodrigo Henrik, veja o arquivo [NOTICE](NOTICE).
+[PolyForm Noncommercial 1.0.0](LICENSE.md). The code is open for reading, study and personal or noncommercial use. Commercial use by third parties is not permitted. Copyright (c) 2026 Rodrigo Henrik, see the [NOTICE](NOTICE) file.
