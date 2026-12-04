@@ -1,0 +1,10 @@
+# Saidas de build
+build/
+dist/
+
+# Relatorios e logs locais
+reports/
+*.log
+
+# macOS
+.DS_Store
