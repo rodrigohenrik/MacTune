@@ -29,7 +29,7 @@ enum HistRange: String, CaseIterable, Identifiable {
     case live = "5 min"
     case h1 = "1 h"
     case h24 = "24 h"
-    case d7 = "7 dias"
+    case d7 = "7 days"
     var id: String { rawValue }
     var seconds: TimeInterval {
         switch self {

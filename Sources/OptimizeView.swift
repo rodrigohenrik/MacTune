@@ -58,13 +58,13 @@ final class OptimizeModel: ObservableObject {
         let days = Prefs.days
         let running = Set(NSWorkspace.shared.runningApplications.compactMap { $0.localizedName })
 
-        var list: [Step] = [Step(id: "before", title: "Medindo o estado atual", symbol: "gauge")]
+        var list: [Step] = [Step(id: "before", title: L("Measuring current state"), symbol: "gauge")]
         let tasks = CleanTask.all.filter { enabled.contains($0.id) && $0.id != "memory" && $0.id != "dns" }
         for t in tasks { list.append(Step(id: t.id, title: t.title, symbol: t.symbol)) }
         let needsAdmin = enabled.contains("memory") || enabled.contains("dns")
-        if needsAdmin { list.append(Step(id: "admin", title: "Memória e DNS (pede senha de administrador)", symbol: "lock.shield")) }
-        list.append(Step(id: "startup", title: "Analisando itens de inicialização", symbol: "power"))
-        list.append(Step(id: "after", title: "Medindo o resultado", symbol: "chart.bar"))
+        if needsAdmin { list.append(Step(id: "admin", title: L("Memory and DNS (asks for admin password)"), symbol: "lock.shield")) }
+        list.append(Step(id: "startup", title: L("Analyzing startup items"), symbol: "power"))
+        list.append(Step(id: "after", title: L("Measuring the result"), symbol: "chart.bar"))
         steps = list
         let total = list.count
 
@@ -75,7 +75,7 @@ final class OptimizeModel: ObservableObject {
             set("before", .running)
             let b = await Task.detached { Optimizer.snapshot() }.value
             before = b
-            set("before", .done, "\(b.procCount) processos")
+            set("before", .done, L("%ld processes", b.procCount))
             done += 1; advance(done, total); await pause()
 
             for t in tasks {
@@ -92,7 +92,7 @@ final class OptimizeModel: ObservableObject {
                     }.value
                 }
                 withAnimation(.easeOut(duration: 0.4)) { freed += bytes }
-                let txt = bytes > 0 ? Fmt.bytes(bytes) : (note.isEmpty ? "nada a limpar" : note)
+                let txt = bytes > 0 ? Fmt.bytes(bytes) : (note.isEmpty ? L("nothing to clean") : note)
                 set(id, bytes > 0 ? .done : .note, txt)
                 lines.append("\(t.title): \(txt)")
                 done += 1; advance(done, total); await pause()
@@ -108,15 +108,15 @@ final class OptimizeModel: ObservableObject {
                 }
                 let err = Engine.runAdmin(cmds.joined(separator: "; "))
                 ranPurge = err == nil && enabled.contains("memory")
-                set("admin", err == nil ? .done : .note, err ?? "concluído")
-                lines.append("Memória/DNS: \(err ?? "concluído")")
+                set("admin", err == nil ? .done : .note, err ?? L("done"))
+                lines.append(L("Memory/DNS: %@", err ?? L("done")))
                 done += 1; advance(done, total); await pause()
             }
 
             set("startup", .running)
             let su = await Task.detached { Optimizer.startupFootprint() }.value
-            set("startup", .note, "\(su.count) agentes ativos, \(su.mb) MB")
-            lines.append("Inicialização: \(su.count) agentes ativos usando \(su.mb) MB (nada foi alterado)")
+            set("startup", .note, L("%ld active agents, %ld MB", su.count, su.mb))
+            lines.append(L("Startup: %ld active agents using %ld MB (nothing was changed)", su.count, su.mb))
             done += 1; advance(done, total); await pause()
 
             set("after", .running)
@@ -129,7 +129,7 @@ final class OptimizeModel: ObservableObject {
 
             let text = Optimizer.report(before: b, after: a, freedBytes: freed, steps: lines)
             let f = DateFormatter(); f.dateFormat = "yyyyMMdd-HHmmss"
-            let url = Optimizer.reportsDir.appendingPathComponent("otimizacao-\(f.string(from: a.date)).txt")
+            let url = Optimizer.reportsDir.appendingPathComponent("optimization-\(f.string(from: a.date)).txt")
             try? text.write(to: url, atomically: true, encoding: .utf8)
             reportURL = url
             await pause(300)
@@ -197,13 +197,13 @@ struct OptimizeView: View {
     private func verdict(_ b: Snapshot, _ a: Snapshot) -> String {
         func g(_ v: Double) -> String { String(format: "%.2f GB", abs(v)) }
         let used = a.usedGB - b.usedGB
-        let usedTxt = abs(used) < 0.05 ? "memória em uso igual" : (used < 0 ? "memória em uso \u{2212}\(g(used))" : "memória em uso +\(g(used))")
+        let usedTxt = abs(used) < 0.05 ? L("memory in use unchanged") : (used < 0 ? L("memory in use −%@", g(used)) : L("memory in use +%@", g(used)))
         let sw = a.swapGB - b.swapGB
-        let swTxt = abs(sw) < 0.02 ? "swap igual" : (sw < 0 ? "swap \u{2212}\(g(sw))" : "swap +\(g(sw))")
+        let swTxt = abs(sw) < 0.02 ? L("swap unchanged") : (sw < 0 ? L("swap −%@", g(sw)) : L("swap +%@", g(sw)))
         let dk = a.diskFreeGB - b.diskFreeGB
-        let dkTxt = abs(dk) < 0.005 ? "disco igual" : String(format: "disco %@%.2f GB", dk > 0 ? "+" : "\u{2212}", abs(dk))
+        let dkTxt = abs(dk) < 0.005 ? L("disk unchanged") : L("disk %@%.2f GB", dk > 0 ? "+" : "−", abs(dk))
         let f = DateFormatter(); f.dateFormat = "HH:mm:ss"
-        return "Resultado: \(usedTxt), \(swTxt), \(dkTxt). Medido às \(f.string(from: m.afterDate))."
+        return L("Result: %@, %@, %@. Measured at %@.", usedTxt, swTxt, dkTxt, f.string(from: m.afterDate))
     }
 
     private func metric(_ label: String, _ b: Double, _ a: Double, _ fmt: String, lowerBetter: Bool, unit: String = "") -> some View {
@@ -229,12 +229,12 @@ struct OptimizeView: View {
             HStack(spacing: 18) {
                 orb
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(running ? "Otimizando seu Mac" : "Otimização concluída")
+                    Text(running ? L("Optimizing your Mac") : L("Optimization complete"))
                         .font(.system(size: 22, weight: .semibold, design: .rounded))
-                    Text(running ? "Cada etapa aparece abaixo conforme é executada." : "Veja o que mudou, medido antes e depois.")
+                    Text(running ? L("Each step appears below as it runs.") : L("See what changed, measured before and after."))
                         .font(.subheadline).foregroundStyle(Theme.dim)
                     HStack(spacing: 6) {
-                        Text("Liberado").font(.caption).foregroundStyle(Theme.dim)
+                        Text(L("Freed")).font(.caption).foregroundStyle(Theme.dim)
                         Text(Fmt.bytes(m.freed))
                             .font(.system(.title3, design: .rounded).weight(.semibold).monospacedDigit())
                             .foregroundStyle(Theme.green)
@@ -267,40 +267,40 @@ struct OptimizeView: View {
             } else if let b = m.before, let a = m.after {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 10) {
-                        CardTitle(title: "ANTES → DEPOIS")
+                        CardTitle(title: L("BEFORE → AFTER"))
                         Text(verdict(b, a)).font(.callout.weight(.semibold))
-                        Text("Verde = melhorou · cinza = igual · âmbar = piorou. Para memória livre e disco, mais é melhor; para memória em uso, swap e processos, menos é melhor.")
+                        Text(L("Green = improved · gray = same · amber = worse. For free memory and disk, more is better; for memory in use, swap and processes, less is better."))
                             .font(.caption).foregroundStyle(Theme.dim)
                         Divider().overlay(Theme.border)
-                        metric("RAM em uso", b.usedGB, a.usedGB, "%.2f", lowerBetter: true, unit: " GB")
+                        metric(L("RAM in use"), b.usedGB, a.usedGB, "%.2f", lowerBetter: true, unit: " GB")
                         Divider().overlay(Theme.border)
-                        metric("Swap em uso", b.swapGB, a.swapGB, "%.2f", lowerBetter: true, unit: " GB")
+                        metric(L("Swap in use"), b.swapGB, a.swapGB, "%.2f", lowerBetter: true, unit: " GB")
                         Divider().overlay(Theme.border)
-                        metric("RAM livre", b.freeGB, a.freeGB, "%.2f", lowerBetter: false, unit: " GB")
+                        metric(L("Free RAM"), b.freeGB, a.freeGB, "%.2f", lowerBetter: false, unit: " GB")
                         Divider().overlay(Theme.border)
-                        metric("RAM disponível", b.availGB, a.availGB, "%.2f", lowerBetter: false, unit: " GB")
+                        metric(L("Available RAM"), b.availGB, a.availGB, "%.2f", lowerBetter: false, unit: " GB")
                         Divider().overlay(Theme.border)
-                        metric("Memória livre (kernel)", b.freePct, a.freePct, "%.0f", lowerBetter: false, unit: "%")
+                        metric(L("Free memory (kernel)"), b.freePct, a.freePct, "%.0f", lowerBetter: false, unit: "%")
                         Divider().overlay(Theme.border)
-                        metric("Processos", Double(b.procCount), Double(a.procCount), "%.0f", lowerBetter: true)
+                        metric(L("Processes"), Double(b.procCount), Double(a.procCount), "%.0f", lowerBetter: true)
                         Divider().overlay(Theme.border)
-                        metric("Disco livre", b.diskFreeGB, a.diskFreeGB, "%.2f", lowerBetter: false, unit: " GB")
+                        metric(L("Free disk"), b.diskFreeGB, a.diskFreeGB, "%.2f", lowerBetter: false, unit: " GB")
                         Divider().overlay(Theme.border)
                         HStack {
-                            Text("Pressão de memória").font(.callout)
+                            Text(L("Memory pressure")).font(.callout)
                             Spacer()
                             Text("\(Optimizer.pressureName(b.pressureLevel)) → \(Optimizer.pressureName(a.pressureLevel))")
                                 .font(.callout.weight(.semibold))
                         }
                         Text(m.ranPurge
-                             ? "O ganho de memória vem do purge: ele descarta o cache de arquivos. É temporário, porque o macOS volta a usar a RAM livre como cache em poucos minutos. O que fica é o espaço em disco."
-                             : "RAM e swap oscilam com o uso normal do Mac. O ganho garantido é o espaço em disco; o de memória só aparece quando algo pesado foi encerrado.")
+                             ? L("The memory gain comes from the purge: it discards the file cache. It is temporary, because macOS goes back to using free RAM as cache within minutes. What stays is the disk space.")
+                             : L("RAM and swap fluctuate with normal Mac use. The guaranteed gain is disk space; memory gains only show up when something heavy was quit."))
                             .font(.caption).foregroundStyle(Theme.dim)
                         if a.startupActive > 0 {
                             Divider().overlay(Theme.border)
                             HStack(alignment: .top, spacing: 8) {
                                 Image(systemName: "power").foregroundStyle(Theme.amber)
-                                Text("\(a.startupActive) agentes de segundo plano estão ativos e usam \(a.startupMB) MB agora. Desligar os que você não usa reduz esse consumo a cada inicialização.")
+                                Text(L("%ld background agents are active and use %ld MB now. Turning off the ones you do not use reduces this on every startup.", a.startupActive, a.startupMB))
                                     .font(.callout)
                             }
                         }
@@ -313,15 +313,15 @@ struct OptimizeView: View {
 
             HStack {
                 if m.phase == .done {
-                    Button(m.remeasuring ? "Medindo..." : "Medir de novo") { m.remeasure() }
+                    Button(m.remeasuring ? L("Measuring...") : L("Measure again")) { m.remeasure() }
                         .buttonStyle(GhostButtonStyle()).disabled(m.remeasuring)
                     if let u = m.reportURL {
-                        Button("Abrir relatório") { NSWorkspace.shared.activateFileViewerSelecting([u]) }.buttonStyle(GhostButtonStyle())
+                        Button(L("Open report")) { NSWorkspace.shared.activateFileViewerSelecting([u]) }.buttonStyle(GhostButtonStyle())
                     }
-                    Button("Revisar inicialização") { onClose(); goto(.startup) }.buttonStyle(GhostButtonStyle())
+                    Button(L("Review startup")) { onClose(); goto(.startup) }.buttonStyle(GhostButtonStyle())
                 }
                 Spacer()
-                Button(m.phase == .done ? "Fechar" : "Aguarde...") { onClose() }
+                Button(m.phase == .done ? L("Close") : L("Please wait...")) { onClose() }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(m.phase != .done)
             }

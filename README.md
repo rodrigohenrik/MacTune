@@ -113,7 +113,7 @@ Measures, runs the safe cleaning (no purge, DNS, Trash or animations, which need
 dist/MacTune.app/Contents/MacOS/MacTune --optimize-report ~/path/to/folder
 ```
 
-It writes `otimizacao-headless.txt` and `.json` to the given folder.
+It writes `optimization-headless.txt` and `.json` to the given folder.
 
 ## Where data lives
 
@@ -151,7 +151,7 @@ Sources/
 - Local signature: Gatekeeper asks for manual approval on first launch. Distributing without the warning requires an Apple Developer account to sign and notarize.
 - Temperature and fans are not read, because that needs a component with administrator privileges.
 - The code was developed and tested on an Intel Mac with macOS 15. Other environments were not tested.
-- The interface is currently in Brazilian Portuguese only.
+- The app interface is available in English and Brazilian Portuguese (Spanish is planned). Change it in Cleaning > Parameters > Language; it applies after a restart.
 
 ## Ideas for the future
 

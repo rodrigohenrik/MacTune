@@ -62,7 +62,7 @@ enum Optimizer {
     }
 
     static func pressureName(_ l: Int) -> String {
-        switch l { case 4: return "crítica"; case 2: return "alta"; default: return "normal" }
+        switch l { case 4: return L("critical"); case 2: return L("high"); default: return "normal" }
     }
 
     static var reportsDir: URL {
@@ -78,29 +78,29 @@ enum Optimizer {
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM-dd HH:mm:ss"
         var l: [String] = []
-        l.append("MacTune \(AppInfo.version) - relatório de otimização")
-        l.append("Data: \(f.string(from: a.date))")
+        l.append(L("MacTune %@ - optimization report", AppInfo.version))
+        l.append(L("Date: %@", f.string(from: a.date)))
         l.append("")
-        l.append(row("Métrica", "Antes", "Depois"))
-        l.append(row("Swap em uso", String(format: "%.2f GB", b.swapGB), String(format: "%.2f GB", a.swapGB)))
-        l.append(row("RAM livre", String(format: "%.2f GB", b.freeGB), String(format: "%.2f GB", a.freeGB)))
-        l.append(row("RAM disponível (livre+inativa)", String(format: "%.2f GB", b.availGB), String(format: "%.2f GB", a.availGB)))
-        l.append(row("RAM em uso (ativa+wired+comprimida)", String(format: "%.2f GB", b.usedGB), String(format: "%.2f GB", a.usedGB)))
-        l.append(row("Memória livre (kernel)", String(format: "%.0f%%", b.freePct), String(format: "%.0f%%", a.freePct)))
-        l.append(row("Pressão de memória", pressureName(b.pressureLevel), pressureName(a.pressureLevel)))
-        l.append(row("Processos", "\(b.procCount)", "\(a.procCount)"))
-        l.append(row("Disco livre", String(format: "%.2f GB", b.diskFreeGB), String(format: "%.2f GB", a.diskFreeGB)))
+        l.append(row(L("Metric"), L("Before"), L("After")))
+        l.append(row(L("Swap in use"), String(format: "%.2f GB", b.swapGB), String(format: "%.2f GB", a.swapGB)))
+        l.append(row(L("Free RAM"), String(format: "%.2f GB", b.freeGB), String(format: "%.2f GB", a.freeGB)))
+        l.append(row(L("Available RAM (free+inactive)"), String(format: "%.2f GB", b.availGB), String(format: "%.2f GB", a.availGB)))
+        l.append(row(L("RAM in use (active+wired+compressed)"), String(format: "%.2f GB", b.usedGB), String(format: "%.2f GB", a.usedGB)))
+        l.append(row(L("Free memory (kernel)"), String(format: "%.0f%%", b.freePct), String(format: "%.0f%%", a.freePct)))
+        l.append(row(L("Memory pressure"), pressureName(b.pressureLevel), pressureName(a.pressureLevel)))
+        l.append(row(L("Processes"), "\(b.procCount)", "\(a.procCount)"))
+        l.append(row(L("Free disk"), String(format: "%.2f GB", b.diskFreeGB), String(format: "%.2f GB", a.diskFreeGB)))
         l.append("")
-        l.append("Espaço liberado pela limpeza: \(Fmt.bytes(freedBytes))")
-        l.append("Agentes de segundo plano ativos (não Apple): \(a.startupActive), usando \(a.startupMB) MB agora")
+        l.append(L("Space freed by cleaning: %@", Fmt.bytes(freedBytes)))
+        l.append(L("Active background agents (non-Apple): %ld, using %ld MB now", a.startupActive, a.startupMB))
         l.append("")
-        l.append("Etapas:")
+        l.append(L("Steps:"))
         l.append(contentsOf: steps.map { "  " + $0 })
         l.append("")
-        l.append("Maiores consumidores de memória (antes):")
-        l.append(contentsOf: b.topApps.map { "  \($0.name): \($0.mb) MB (\($0.count) processos)" })
-        l.append("Maiores consumidores de memória (depois):")
-        l.append(contentsOf: a.topApps.map { "  \($0.name): \($0.mb) MB (\($0.count) processos)" })
+        l.append(L("Top memory consumers (before):"))
+        l.append(contentsOf: b.topApps.map { L("  %@: %ld MB (%ld processes)", $0.name, $0.mb, $0.count) })
+        l.append(L("Top memory consumers (after):"))
+        l.append(contentsOf: a.topApps.map { L("  %@: %ld MB (%ld processes)", $0.name, $0.mb, $0.count) })
         return l.joined(separator: "\n")
     }
 
@@ -121,7 +121,7 @@ enum Optimizer {
         Thread.sleep(forTimeInterval: 3)
         let after = snapshot()
         let text = report(before: before, after: after, freedBytes: total, steps: steps)
-        let url = URL(fileURLWithPath: (outputDir as NSString).expandingTildeInPath).appendingPathComponent("otimizacao-headless.txt")
+        let url = URL(fileURLWithPath: (outputDir as NSString).expandingTildeInPath).appendingPathComponent("optimization-headless.txt")
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? text.write(to: url, atomically: true, encoding: .utf8)
         if let data = try? JSONEncoder().encode(["before": before, "after": after]) {

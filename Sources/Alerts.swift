@@ -38,7 +38,7 @@ final class AlertCenter {
 
     func test() {
         requestAuth()
-        send("MacTune", "Os alertas estão funcionando.")
+        send("MacTune", L("Alerts are working."))
     }
 
     private func ready(_ key: String) -> Bool {
@@ -51,7 +51,7 @@ final class AlertCenter {
         Task {
             let top = await Task.detached { Engine.groupedProcesses().groups.first }.value
             var body = message
-            if let t = top { body += " Maior consumidor: \(t.name) (\(Fmt.bytes(Int64(t.mb) * 1_048_576)))." }
+            if let t = top { body += L(" Top consumer: %@ (%@).", t.name, Fmt.bytes(Int64(t.mb) * 1_048_576)) }
             send(title, body)
         }
     }
@@ -62,24 +62,24 @@ final class AlertCenter {
         requestAuth()
 
         if s.pressureLevel >= 4, ready("pressure") {
-            fire("pressure", title: "Memória sob pressão crítica",
-                 message: String(format: "Swap em %.1f GB. Feche apps pesados.", s.swapUsedGB))
+            fire("pressure", title: L("Critical memory pressure"),
+                 message: L("Swap at %.1f GB. Close heavy apps.", s.swapUsedGB))
         } else if s.swapUsedGB > swapLimit, ready("swap") {
-            fire("swap", title: "Swap alto",
-                 message: String(format: "%.1f GB em swap (limite %.1f GB). O Mac está usando o disco como memória.", s.swapUsedGB, swapLimit))
+            fire("swap", title: L("High swap"),
+                 message: L("%.1f GB in swap (limit %.1f GB). The Mac is using the disk as memory.", s.swapUsedGB, swapLimit))
         }
 
         if s.diskTotalGB > 0, s.diskFreeGB / s.diskTotalGB * 100 < diskLimit, ready("disk") {
-            fire("disk", title: "Pouco espaço em disco",
-                 message: String(format: "Restam %.0f GB livres (%.0f%%). Rode a limpeza ou procure arquivos grandes.",
+            fire("disk", title: L("Low disk space"),
+                 message: L("%.0f GB free (%.0f%%). Run the cleaning or look for large files.",
                                  s.diskFreeGB, s.diskFreeGB / s.diskTotalGB * 100))
         }
 
         if cpu > cpuLimit { cpuTicks += 1 } else { cpuTicks = max(0, cpuTicks - 2) }
         if cpuTicks >= 90, ready("cpu") {   // ~3 minutos seguidos
             cpuTicks = 0
-            fire("cpu", title: "CPU alta há 3 minutos",
-                 message: String(format: "Uso em %.0f%%.", cpu))
+            fire("cpu", title: L("High CPU for 3 minutes"),
+                 message: L("Usage at %.0f%%.", cpu))
         }
     }
 }

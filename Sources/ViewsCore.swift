@@ -211,7 +211,7 @@ struct RangePicker: View {
     @Binding var range: HistRange
     var body: some View {
         Picker("", selection: $range) {
-            ForEach(HistRange.allCases) { r in Text(r.rawValue).tag(r) }
+            ForEach(HistRange.allCases) { r in Text(L(r.rawValue)).tag(r) }
         }
         .pickerStyle(.segmented)
         .labelsHidden()
@@ -240,7 +240,7 @@ struct ScrollMetrics: PreferenceKey {
     static func reduce(value: inout Value, nextValue: () -> Value) { value = nextValue() }
 }
 
-/// ScrollView que mostra um aviso "Role para ver mais" quando ha conteudo abaixo da area visivel.
+/// ScrollView que mostra um aviso L("Scroll for more") quando ha conteudo abaixo da area visivel.
 struct ScrollPage<Content: View>: View {
     @ViewBuilder var content: Content
     @State private var contentH: CGFloat = 0
@@ -281,7 +281,7 @@ struct ScrollPage<Content: View>: View {
                             Button {
                                 withAnimation(.easeInOut(duration: 0.4)) { proxy.scrollTo("page-bottom", anchor: .bottom) }
                             } label: {
-                                Label("Role para ver mais", systemImage: "chevron.down")
+                                Label(L("Scroll for more"), systemImage: "chevron.down")
                             }
                             .buttonStyle(GhostButtonStyle())
                             .padding(.bottom, 14)
@@ -299,41 +299,39 @@ struct ScrollPage<Content: View>: View {
 
 // MARK: - Relogio
 
-enum DateText {
-    private static let months = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"]
-    private static let weekday: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "pt_BR")
-        f.dateFormat = "EEEE"
-        return f
-    }()
-
-    /// Ex.: "Quinta-feira, 3/Dez/26"
-    static func short(_ d: Date) -> String {
-        let c = Calendar.current.dateComponents([.day, .month, .year], from: d)
-        let wd = weekday.string(from: d)
-        let w = wd.prefix(1).uppercased() + wd.dropFirst()
-        return "\(w), \(c.day ?? 1)/\(months[((c.month ?? 1) - 1) % 12])/\(String(format: "%02d", (c.year ?? 2026) % 100))"
-    }
+enum AppLang {
+    /// Idioma em uso (definido na abertura do app: sistema ou escolha do usuario).
+    static var code: String { Bundle.main.preferredLocalizations.first ?? "en" }
+    static var isPT: Bool { code.hasPrefix("pt") }
 }
 
-extension DateText {
-    private static let monthName: DateFormatter = {
+enum DateText {
+    private static let months = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"]
+
+    private static func formatter(_ pattern: String, _ locale: String) -> DateFormatter {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "pt_BR")
-        f.dateFormat = "MMMM"
+        f.locale = Locale(identifier: locale)
+        f.dateFormat = pattern
         return f
-    }()
+    }
 
     private static func cap(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
 
-    /// Ex.: "Quinta-feira, 3 de Dezembro de 2026"
+    /// pt: "Quinta-feira, 3/Dez/26". en: "Thursday, 3/Dec/26".
+    static func short(_ d: Date) -> String {
+        guard AppLang.isPT else { return formatter("EEEE, d/MMM/yy", "en_US").string(from: d) }
+        let c = Calendar.current.dateComponents([.day, .month, .year], from: d)
+        let w = cap(formatter("EEEE", "pt_BR").string(from: d))
+        return "\(w), \(c.day ?? 1)/\(months[((c.month ?? 1) - 1) % 12])/\(String(format: "%02d", (c.year ?? 2026) % 100))"
+    }
+
+    /// pt: "Quinta-feira, 3 de Dezembro de 2026". en: "Thursday, December 3, 2026".
     static func long(_ d: Date) -> String {
+        guard AppLang.isPT else { return formatter("EEEE, MMMM d, yyyy", "en_US").string(from: d) }
         let c = Calendar.current.dateComponents([.day, .year], from: d)
-        let wd = DateFormatter()
-        wd.locale = Locale(identifier: "pt_BR")
-        wd.dateFormat = "EEEE"
-        return "\(cap(wd.string(from: d))), \(c.day ?? 1) de \(cap(monthName.string(from: d))) de \(c.year ?? 2026)"
+        let wd = cap(formatter("EEEE", "pt_BR").string(from: d))
+        let mo = cap(formatter("MMMM", "pt_BR").string(from: d))
+        return "\(wd), \(c.day ?? 1) de \(mo) de \(c.year ?? 2026)"
     }
 }
 
@@ -389,7 +387,6 @@ struct ClockCard: View {
                     .font(.caption2)
                     .foregroundStyle(Theme.dim.opacity(0.8))
             }
-            .environment(\.locale, Locale(identifier: "pt_BR"))
         }
     }
 }

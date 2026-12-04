@@ -9,6 +9,8 @@ struct CleanView: View {
     @AppStorage("enabledTasks") private var enabledRaw: String = Prefs.defaultEnabled
     @AppStorage("cacheDays") private var days: Int = 7
     @AppStorage("protectedExtra") private var protectedExtra: String = ""
+    @State private var langChoice = AppLanguage.stored
+    @State private var langChanged = false
     @AppStorage("alertsOn") private var alertsOn = true
     @AppStorage("alertSwapGB") private var alertSwap = 2.0
     @AppStorage("alertDiskPct") private var alertDisk = 10.0
@@ -17,7 +19,7 @@ struct CleanView: View {
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError = ""
 
-    private let groups = ["Arquivos", "Desenvolvimento", "Sistema"]
+    private let groups = ["Files", "Development", "System"]
 
     private func binding(_ id: String) -> Binding<Bool> {
         Binding(
@@ -34,15 +36,15 @@ struct CleanView: View {
         ScrollPage {
             VStack(spacing: 16) {
                 HStack {
-                    PageHeader(title: "Limpeza", subtitle: "Marque as funções, use Simular para ver o resultado e depois execute.")
-                    Button("Simular") { model.scan() }.buttonStyle(GhostButtonStyle()).disabled(model.busy)
-                    Button("Executar limpeza") { confirm = true }.buttonStyle(PrimaryButtonStyle()).disabled(model.busy)
+                    PageHeader(title: L("Cleaning"), subtitle: L("Select the functions, use Simulate to preview the result, then run."))
+                    Button(L("Simulate")) { model.scan() }.buttonStyle(GhostButtonStyle()).disabled(model.busy)
+                    Button(L("Run cleaning")) { confirm = true }.buttonStyle(PrimaryButtonStyle()).disabled(model.busy)
                     if model.busy { ProgressView().controlSize(.small) }
                 }
 
                 ForEach(groups, id: \.self) { g in
                     VStack(alignment: .leading, spacing: 12) {
-                        CardTitle(title: g.uppercased())
+                        CardTitle(title: L(g).uppercased())
                         ForEach(CleanTask.all.filter { $0.group == g }) { t in
                             Toggle(isOn: binding(t.id)) {
                                 HStack(spacing: 10) {
@@ -66,11 +68,31 @@ struct CleanView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 12) {
-                    CardTitle(title: "PARÂMETROS")
-                    Stepper("Apagar caches com mais de \(days) dias", value: $days, in: 1...90)
-                    TextField("Pastas de cache protegidas (separadas por vírgula)", text: $protectedExtra)
+                    CardTitle(title: L("SETTINGS"))
+                    HStack {
+                        Text(L("Language"))
+                        Spacer()
+                        Picker("", selection: $langChoice) {
+                            ForEach(AppLanguage.allCases) { Text($0.title).tag($0) }
+                        }
+                        .labelsHidden()
+                        .frame(width: 200)
+                    }
+                    .onChange(of: langChoice) { v in
+                        AppLanguage.apply(v)
+                        langChanged = true
+                    }
+                    if langChanged {
+                        HStack {
+                            Text(L("Restart MacTune to apply the language.")).font(.caption).foregroundStyle(Theme.amber)
+                            Spacer()
+                            Button(L("Restart now")) { AppLanguage.relaunch() }.buttonStyle(GhostButtonStyle())
+                        }
+                    }
+                    Stepper(L("Delete caches older than %ld days", days), value: $days, in: 1...90)
+                    TextField(L("Protected cache folders (comma separated)"), text: $protectedExtra)
                         .textFieldStyle(.roundedBorder)
-                    Toggle("Abrir o MacTune ao iniciar sessão (mantém o histórico completo)", isOn: Binding(
+                    Toggle(L("Open MacTune at login (keeps the full history)"), isOn: Binding(
                         get: { launchAtLogin },
                         set: { on in
                             do {
@@ -83,7 +105,7 @@ struct CleanView: View {
                         }))
                         .toggleStyle(.switch).tint(Theme.cyan)
                     if !loginError.isEmpty { Text(loginError).font(.caption).foregroundStyle(Theme.red) }
-                    Button("Restaurar animações padrão do macOS") {
+                    Button(L("Restore default macOS animations")) {
                         DispatchQueue.global().async { Engine.setAnimations(reduced: false) }
                     }.buttonStyle(GhostButtonStyle())
                 }
@@ -91,16 +113,16 @@ struct CleanView: View {
                 .card()
 
                 VStack(alignment: .leading, spacing: 12) {
-                    CardTitle(title: "ALERTAS")
-                    Toggle("Avisar por notificação quando algo sair do normal", isOn: $alertsOn)
+                    CardTitle(title: L("ALERTS"))
+                    Toggle(L("Notify me when something goes out of the ordinary"), isOn: $alertsOn)
                         .toggleStyle(.switch).tint(Theme.cyan)
                     if alertsOn {
-                        Stepper(String(format: "Swap acima de %.1f GB", alertSwap), value: $alertSwap, in: 0.5...8, step: 0.5)
-                        Stepper(String(format: "Disco livre abaixo de %.0f%%", alertDisk), value: $alertDisk, in: 3...30, step: 1)
-                        Stepper(String(format: "CPU acima de %.0f%% por 3 minutos", alertCPU), value: $alertCPU, in: 50...100, step: 5)
-                        Text("Pressão de memória crítica também avisa. No máximo um aviso de cada tipo a cada 30 minutos, sempre citando o maior consumidor.")
+                        Stepper(L("Swap above %.1f GB", alertSwap), value: $alertSwap, in: 0.5...8, step: 0.5)
+                        Stepper(L("Free disk below %.0f%%", alertDisk), value: $alertDisk, in: 3...30, step: 1)
+                        Stepper(L("CPU above %.0f%% for 3 minutes", alertCPU), value: $alertCPU, in: 50...100, step: 5)
+                        Text(L("Critical memory pressure also triggers an alert. At most one alert of each kind every 30 minutes, always naming the top consumer."))
                             .font(.caption).foregroundStyle(Theme.dim)
-                        Button("Testar notificação") { AlertCenter.shared.test() }.buttonStyle(GhostButtonStyle())
+                        Button(L("Test notification")) { AlertCenter.shared.test() }.buttonStyle(GhostButtonStyle())
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -108,7 +130,7 @@ struct CleanView: View {
 
                 if !model.log.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
-                        CardTitle(title: "REGISTRO")
+                        CardTitle(title: L("LOG"))
                         ForEach(Array(model.log.enumerated()), id: \.offset) { _, line in
                             Text(line).font(.system(.caption, design: .monospaced)).foregroundStyle(Theme.text)
                         }
@@ -119,11 +141,11 @@ struct CleanView: View {
             }
             .padding(24)
         }
-        .confirmationDialog("Executar a limpeza com as funções marcadas?", isPresented: $confirm) {
-            Button("Executar", role: .destructive) { model.run() }
-            Button("Cancelar", role: .cancel) {}
+        .confirmationDialog(L("Run the cleaning with the selected functions?"), isPresented: $confirm) {
+            Button(L("Run"), role: .destructive) { model.run() }
+            Button(L("Cancel"), role: .cancel) {}
         } message: {
-            Text("Arquivos apagados não voltam. Use Simular antes se tiver dúvida.")
+            Text(L("Deleted files do not come back. Use Simulate first if in doubt."))
         }
     }
 }
@@ -156,21 +178,21 @@ struct ProcessView: View {
     var body: some View {
         VStack(spacing: 16) {
             HStack {
-                PageHeader(title: "Processos",
-                           subtitle: "Memória por aplicativo, somando todos os processos de cada um. \(total) processos no total.")
-                Button("Atualizar") { load() }.buttonStyle(GhostButtonStyle())
+                PageHeader(title: L("Processes"),
+                           subtitle: L("Memory by application, adding up all of each app's processes. %ld processes in total.", total))
+                Button(L("Refresh")) { load() }.buttonStyle(GhostButtonStyle())
             }
             VStack(spacing: 0) {
                 ForEach(groups.prefix(11)) { g in
                     HStack {
                         Text(g.name).lineLimit(1)
                         if g.count > 1 {
-                            Text("\(g.count) processos").font(.caption).foregroundStyle(Theme.dim)
+                            Text(L("%ld processes", g.count)).font(.caption).foregroundStyle(Theme.dim)
                         }
                         Spacer()
                         Text(sizeText(g.mb)).monospacedDigit().foregroundStyle(g.mb > 1500 ? Theme.amber : Theme.dim)
                         if runningApp(g) != nil {
-                            Button("Encerrar") { target = g }.buttonStyle(GhostButtonStyle())
+                            Button(L("Close app")) { target = g }.buttonStyle(GhostButtonStyle())
                         } else {
                             Color.clear.frame(width: 82, height: 1)
                         }
@@ -185,16 +207,16 @@ struct ProcessView: View {
         }
         .padding(24)
         .onAppear { load() }
-        .confirmationDialog("Encerrar \(target?.name ?? "")?", isPresented: Binding(
+        .confirmationDialog(L("Close %@?", target?.name ?? ""), isPresented: Binding(
             get: { target != nil }, set: { if !$0 { target = nil } })) {
-            Button("Encerrar", role: .destructive) {
+            Button(L("Close app"), role: .destructive) {
                 if let t = target { runningApp(t)?.terminate() }
                 target = nil
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { load() }
             }
-            Button("Cancelar", role: .cancel) { target = nil }
+            Button(L("Cancel"), role: .cancel) { target = nil }
         } message: {
-            Text("O app e todos os seus processos serão fechados normalmente. Salve seu trabalho antes.")
+            Text(L("The app and all its processes will be closed normally. Save your work first."))
         }
     }
 }
@@ -208,11 +230,11 @@ struct LargeFilesView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-                PageHeader(title: "Arquivos grandes",
-                           subtitle: "Procura em Downloads, Desktop, Documents e Movies. Nada é apagado: use Mostrar no Finder e decida.")
+                PageHeader(title: L("Large files"),
+                           subtitle: L("Searches Downloads, Desktop, Documents and Movies. Nothing is deleted: use Show in Finder and decide."))
                 HStack {
-                    Stepper("Maiores que \(minMB) MB", value: $minMB, in: 50...5000, step: 50)
-                    Button(scanning ? "Procurando..." : "Procurar") {
+                    Stepper(L("Larger than %ld MB", minMB), value: $minMB, in: 50...5000, step: 50)
+                    Button(scanning ? L("Searching...") : L("Search")) {
                         scanning = true
                         let mb = minMB
                         DispatchQueue.global().async {
@@ -236,14 +258,14 @@ struct LargeFilesView: View {
                             }
                             Spacer()
                             Text(Fmt.bytes(f.size)).monospacedDigit().foregroundStyle(Theme.amber)
-                            Button("Mostrar no Finder") {
+                            Button(L("Show in Finder")) {
                                 NSWorkspace.shared.activateFileViewerSelecting([f.id])
                             }.buttonStyle(GhostButtonStyle())
                         }
                         .padding(.vertical, 8)
                         Divider().overlay(Theme.border)
                     }
-                    if files.isEmpty { Text("Nenhum resultado ainda.").foregroundStyle(Theme.dim).padding(.vertical, 8) }
+                    if files.isEmpty { Text(L("No results yet.")).foregroundStyle(Theme.dim).padding(.vertical, 8) }
                   }
                   .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -273,13 +295,13 @@ struct UninstallView: View {
     var body: some View {
         VStack(spacing: 16) {
             HStack {
-                PageHeader(title: "Desinstalar aplicativos",
-                           subtitle: "Move o app e os arquivos associados para a Lixeira. Nada é apagado de forma definitiva.")
-                Button("Recarregar") { um.apps = []; um.load() }.buttonStyle(GhostButtonStyle())
+                PageHeader(title: L("Uninstall apps"),
+                           subtitle: L("Moves the app and its associated files to the Trash. Nothing is permanently deleted."))
+                Button(L("Reload")) { um.apps = []; um.load() }.buttonStyle(GhostButtonStyle())
             }
             HStack(alignment: .top, spacing: 16) {
                 VStack(spacing: 8) {
-                    TextField("Buscar aplicativo", text: $query).textFieldStyle(.roundedBorder)
+                    TextField(L("Search apps"), text: $query).textFieldStyle(.roundedBorder)
                     if um.loading { ProgressView().controlSize(.small).frame(maxWidth: .infinity) }
                     ScrollView {
                         LazyVStack(spacing: 2) {
@@ -323,13 +345,13 @@ struct UninstallView: View {
                             Spacer()
                             Text(Fmt.bytes(um.selectedBytes)).font(.title3.weight(.semibold)).foregroundStyle(Theme.green)
                         }
-                        Text("Arquivos associados").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.dim)
+                        Text(L("Associated files")).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.dim)
                         if um.scanningLeftovers {
                             ProgressView().controlSize(.small)
                         } else if um.leftovers.isEmpty {
-                            Text("Nenhum arquivo associado encontrado na sua Biblioteca.").foregroundStyle(Theme.dim)
+                            Text(L("No associated files found in your Library.")).foregroundStyle(Theme.dim)
                         } else {
-                            Text("Os marcados foram achados pelo identificador do app. Os desmarcados foram achados só pelo nome: confira antes de marcar.")
+                            Text(L("Checked items were found by the app identifier. Unchecked ones were found by name only: review before checking."))
                                 .font(.caption).foregroundStyle(Theme.dim)
                             ScrollView {
                                 VStack(spacing: 6) {
@@ -348,19 +370,19 @@ struct UninstallView: View {
                         }
                         Spacer(minLength: 0)
                         if app.protected {
-                            Text(app.protectedReason + ". Não pode ser desinstalado por aqui.").foregroundStyle(Theme.amber)
+                            Text(app.protectedReason + L(". It cannot be uninstalled here.")).foregroundStyle(Theme.amber)
                         } else {
                             HStack {
-                                Button(um.busy ? "Movendo..." : "Mover para a Lixeira") { confirm = true }
+                                Button(um.busy ? L("Moving...") : L("Move to Trash")) { confirm = true }
                                     .buttonStyle(PrimaryButtonStyle(color: Theme.red))
                                     .disabled(um.busy)
                                 if um.busy { ProgressView().controlSize(.small) }
                             }
-                            Text("Restos em /Library (nível de sistema) exigem administrador e não são tocados.")
+                            Text(L("Leftovers in /Library (system level) need an administrator and are not touched."))
                                 .font(.caption2).foregroundStyle(Theme.dim)
                         }
                     } else {
-                        Text("Selecione um aplicativo à esquerda.").foregroundStyle(Theme.dim)
+                        Text(L("Select an app on the left.")).foregroundStyle(Theme.dim)
                         Spacer()
                     }
                     if !um.message.isEmpty {
@@ -373,11 +395,11 @@ struct UninstallView: View {
         }
         .padding(24)
         .onAppear { um.load() }
-        .confirmationDialog("Mover \(um.selected?.name ?? "") e os itens marcados para a Lixeira?", isPresented: $confirm) {
-            Button("Mover para a Lixeira", role: .destructive) { um.uninstall() }
-            Button("Cancelar", role: .cancel) {}
+        .confirmationDialog(L("Move %@ and the selected items to the Trash?", um.selected?.name ?? ""), isPresented: $confirm) {
+            Button(L("Move to Trash"), role: .destructive) { um.uninstall() }
+            Button(L("Cancel"), role: .cancel) {}
         } message: {
-            Text("Total: \(Fmt.bytes(um.selectedBytes)). Você pode restaurar pela Lixeira até esvaziá-la.")
+            Text(L("Total: %@. You can restore from the Trash until you empty it.", Fmt.bytes(um.selectedBytes)))
         }
     }
 }
@@ -408,16 +430,16 @@ struct MenuBarView: View {
                 AppLogo(size: 30)
                 VStack(alignment: .leading, spacing: 0) {
                     Text("MacTune").font(.system(size: 15, weight: .semibold, design: .rounded))
-                    Text("Versão \(AppInfo.version)").font(.caption2).foregroundStyle(Theme.dim)
+                    Text(L("Version %@", AppInfo.version)).font(.caption2).foregroundStyle(Theme.dim)
                 }
             }
             Divider().overlay(Theme.border)
             ClockCard(compact: true, longDate: true)
             Divider().overlay(Theme.border)
             row("CPU", Fmt.pct(l.cpu), l.cpu)
-            row("Memória", String(format: "%.1f / %.0f GB", s.ramUsedGB, s.ramTotalGB), l.ram)
+            row(L("Memory"), String(format: "%.1f / %.0f GB", s.ramUsedGB, s.ramTotalGB), l.ram)
             row("Swap", String(format: "%.2f GB", s.swapUsedGB), min(s.swapUsedGB / 4 * 100, 100))
-            row("Disco livre", String(format: "%.0f GB", s.diskFreeGB),
+            row(L("Free disk"), String(format: "%.0f GB", s.diskFreeGB),
                 s.diskTotalGB > 0 ? (1 - s.diskFreeGB / s.diskTotalGB) * 100 : 0)
             HStack {
                 Text("↓ " + Fmt.rate(l.down)).font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
@@ -426,16 +448,16 @@ struct MenuBarView: View {
             }
             Divider().overlay(Theme.border)
             HStack(spacing: 8) {
-                Button("Limpar agora") { model.run() }
+                Button(L("Clean now")) { model.run() }
                     .buttonStyle(MiniButtonStyle(primary: true))
                     .disabled(model.busy)
-                    .help("Executa as funções marcadas na tela Limpeza")
-                Button("Abrir app") {
+                    .help(L("Runs the functions selected in the Cleaning screen"))
+                Button(L("Open app")) {
                     NSApp.activate(ignoringOtherApps: true)
                     openWindow(id: "main")
                 }
                 .buttonStyle(MiniButtonStyle())
-                Button("Sair") { NSApplication.shared.terminate(nil) }
+                Button(L("Quit")) { NSApplication.shared.terminate(nil) }
                     .buttonStyle(MiniButtonStyle())
             }
         }

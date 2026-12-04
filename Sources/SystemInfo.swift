@@ -3,15 +3,15 @@ import Darwin
 import CoreWLAN
 
 struct MacInfo {
-    var model = "n/d"
-    var identifier = "n/d"
-    var chip = "n/d"
-    var cores = "n/d"
-    var memory = "n/d"
-    var gpu = "n/d"
-    var resolution = "n/d"
-    var smart = "n/d"
-    var os = "n/d"
+    var model = L("n/a")
+    var identifier = L("n/a")
+    var chip = L("n/a")
+    var cores = L("n/a")
+    var memory = L("n/a")
+    var gpu = L("n/a")
+    var resolution = L("n/a")
+    var smart = L("n/a")
+    var os = L("n/a")
 }
 
 struct SpeedResult {
@@ -44,7 +44,7 @@ enum SystemInfo {
                 return t.dropFirst(key.count + 1).trimmingCharacters(in: .whitespaces)
             }
         }
-        return "n/d"
+        return L("n/a")
     }
 
     static func macInfo() -> MacInfo {
@@ -54,7 +54,7 @@ enum SystemInfo {
         i.identifier = field(hw, "Model Identifier")
         let proc = field(hw, "Processor Name")
         let speed = field(hw, "Processor Speed")
-        i.chip = speed == "n/d" ? proc : "\(proc) \(speed)"
+        i.chip = speed == L("n/a") ? proc : "\(proc) \(speed)"
         i.cores = field(hw, "Total Number of Cores")
         i.memory = field(hw, "Memory")
         let gp = Engine.sh("system_profiler SPDisplaysDataType").out
@@ -87,7 +87,7 @@ enum SystemInfo {
 
     static func localIP() -> String {
         var ptr: UnsafeMutablePointer<ifaddrs>?
-        guard getifaddrs(&ptr) == 0, let first = ptr else { return "n/d" }
+        guard getifaddrs(&ptr) == 0, let first = ptr else { return L("n/a") }
         defer { freeifaddrs(ptr) }
         var cur: UnsafeMutablePointer<ifaddrs>? = first
         while let c = cur {
@@ -103,29 +103,29 @@ enum SystemInfo {
             }
             cur = ifa.ifa_next
         }
-        return "n/d"
+        return L("n/a")
     }
 
     static func defaultInterface() -> String {
         let out = Engine.sh("route -n get default 2>/dev/null | awk '/interface:/ {print $2}'").out
         let t = out.trimmingCharacters(in: .whitespacesAndNewlines)
-        return t.isEmpty ? "n/d" : t
+        return t.isEmpty ? L("n/a") : t
     }
 
     static func wifi() -> WifiInfo? {
         guard let iface = CWWiFiClient.shared().interface(), iface.powerOn() else { return nil }
-        return WifiInfo(ssid: iface.ssid() ?? "indisponível", rssi: iface.rssiValue(), rate: iface.transmitRate())
+        return WifiInfo(ssid: iface.ssid() ?? L("unavailable"), rssi: iface.rssiValue(), rate: iface.transmitRate())
     }
 
     static func publicIP() async -> String {
-        guard let url = URL(string: "https://api.ipify.org") else { return "n/d" }
+        guard let url = URL(string: "https://api.ipify.org") else { return L("n/a") }
         var req = URLRequest(url: url)
         req.timeoutInterval = 6
         if let (data, _) = try? await URLSession.shared.data(for: req),
            let s = String(data: data, encoding: .utf8), !s.isEmpty {
             return s
         }
-        return "indisponível"
+        return L("unavailable")
     }
 
     /// Usa o networkQuality nativo do macOS (leva cerca de 15 a 25 segundos).
@@ -179,13 +179,13 @@ enum SystemInfo {
             result.append(c)
             progress(c)
         }
-        add("Aplicativos", duGB("/Applications"))
+        add(L("Applications"), duGB("/Applications"))
         let named: [(String, String)] = [
-            ("Documentos", "Documents"), ("Downloads", "Downloads"), ("Desktop", "Desktop"),
-            ("Filmes", "Movies"), ("Música", "Music"), ("Imagens", "Pictures"),
+            (L("Documents"), "Documents"), ("Downloads", "Downloads"), ("Desktop", "Desktop"),
+            (L("Movies"), "Movies"), (L("Music"), "Music"), (L("Pictures"), "Pictures"),
         ]
         for (label, dir) in named { add(label, duGB(home.appendingPathComponent(dir).path)) }
-        add("Biblioteca", duGB(home.appendingPathComponent("Library").path))
+        add(L("Library"), duGB(home.appendingPathComponent("Library").path))
 
         let known = Set(named.map { $0.1 } + ["Library", "Applications"])
         var hidden = 0.0, others = 0.0
@@ -194,8 +194,8 @@ enum SystemInfo {
             let gb = duGB(home.appendingPathComponent(name).path)
             if name.hasPrefix(".") { hidden += gb } else { others += gb }
         }
-        add("Ferramentas de dev e ocultos", hidden)
-        add("Projetos e outros", others)
+        add(L("Dev tools and hidden files"), hidden)
+        add(L("Projects and other"), others)
         return result
     }
 }

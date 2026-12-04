@@ -18,6 +18,10 @@ swiftc -O -swift-version 5 -parse-as-library \
   -o "$BUILD/$APP.app/Contents/MacOS/$APP" Sources/*.swift
 
 cp Info.plist "$BUILD/$APP.app/Contents/Info.plist"
+for d in Resources/*.lproj; do
+  plutil -lint "$d"/*.strings >/dev/null || { echo "strings invalidas em $d"; exit 1; }
+  cp -R "$d" "$BUILD/$APP.app/Contents/Resources/"
+done
 
 echo "==> Gerando icone"
 if swift Tools/make_icon.swift "$BUILD/AppIcon.iconset" 2>/dev/null &&

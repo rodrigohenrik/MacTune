@@ -60,7 +60,7 @@ enum Stats {
 
 extension SystemStats {
     var pressureText: String {
-        switch pressureLevel { case 4: return "crítica"; case 2: return "alta"; default: return "normal" }
+        switch pressureLevel { case 4: return L("critical"); case 2: return L("high"); default: return "normal" }
     }
 }
 

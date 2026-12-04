@@ -113,7 +113,7 @@ Mide, ejecuta la limpieza segura (sin purga, DNS, Papelera ni animaciones, que p
 dist/MacTune.app/Contents/MacOS/MacTune --optimize-report ~/ruta/de/la/carpeta
 ```
 
-Genera `otimizacao-headless.txt` y `.json` en la carpeta indicada.
+Genera `optimization-headless.txt` y `.json` en la carpeta indicada.
 
 ## Dónde se guardan los datos
 
@@ -151,7 +151,7 @@ Sources/
 - Firma local: Gatekeeper pide aprobación manual en el primer arranque. Distribuir sin el aviso exige una cuenta Apple Developer para firmar y notarizar.
 - No se leen la temperatura ni los ventiladores, porque requieren un componente con privilegios de administrador.
 - El código se desarrolló y probó en un Mac Intel con macOS 15. No se probaron otros entornos.
-- La interfaz está por ahora solo en portugués de Brasil.
+- La interfaz de la app está disponible en inglés y portugués de Brasil (español previsto). Cámbiala en Limpieza > Parámetros > Idioma; se aplica tras reiniciar.
 
 ## Ideas para el futuro
 

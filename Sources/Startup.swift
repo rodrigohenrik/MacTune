@@ -76,7 +76,7 @@ enum Startup {
         }
 
         for (label, disabled) in map where !seen.contains(label) && !label.hasPrefix("com.apple.") {
-            items.append(StartItem(id: "r:" + label, label: label, detail: "Registrado pelo próprio aplicativo",
+            items.append(StartItem(id: "r:" + label, label: label, detail: L("Registered by the app itself"),
                                    kind: .registered, enabled: !disabled, canToggle: true))
         }
 
@@ -117,7 +117,7 @@ enum Startup {
 
         let nowDisabled = disabledMap()[item.label] == true
         if on != nowDisabled { return nil }
-        return "O macOS não aplicou a mudança em \(item.label)."
+        return L("macOS did not apply the change to %@.", item.label)
     }
 }
 
@@ -148,7 +148,7 @@ enum LoginItems {
     private static func run(_ source: String) -> String? {
         var err: NSDictionary?
         NSAppleScript(source: source)?.executeAndReturnError(&err)
-        if let err = err { return (err[NSAppleScript.errorMessage] as? String) ?? "erro desconhecido" }
+        if let err = err { return (err[NSAppleScript.errorMessage] as? String) ?? L("unknown error") }
         return nil
     }
 
@@ -190,7 +190,7 @@ final class StartupModel: ObservableObject {
                     all.append(StartItem(id: "login:" + n, label: n, detail: p, kind: .login, enabled: false, canToggle: true))
                 }
             } else {
-                loginNote = "Não consegui ler os itens de login. Permita o MacTune controlar o System Events em Ajustes do Sistema, Privacidade e Segurança, Automação."
+                loginNote = L("Could not read the login items. Allow MacTune to control System Events in System Settings, Privacy & Security, Automation.")
             }
             items = all
             loading = false
@@ -243,7 +243,7 @@ struct StartRow: View {
                     .toggleStyle(.switch)
                     .tint(Theme.cyan)
             } else {
-                Text("somente leitura").font(.caption).foregroundStyle(Theme.dim)
+                Text(L("read only")).font(.caption).foregroundStyle(Theme.dim)
             }
         }
         .padding(.vertical, 6)
@@ -275,10 +275,10 @@ struct StartupView: View {
         ScrollPage {
             VStack(spacing: 16) {
                 HStack(alignment: .top) {
-                    PageHeader(title: "Inicialização",
-                               subtitle: "Os mesmos itens de Ajustes do Sistema, Geral, Itens de Login e Extensões, com chave para ligar e desligar.")
-                    Button("Atualizar") { sm.load() }.buttonStyle(GhostButtonStyle())
-                    Button("Abrir Ajustes do Sistema") {
+                    PageHeader(title: L("Startup"),
+                               subtitle: L("The same items as System Settings, General, Login Items & Extensions, with an on/off switch."))
+                    Button(L("Refresh")) { sm.load() }.buttonStyle(GhostButtonStyle())
+                    Button(L("Open System Settings")) {
                         if let u = URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension") {
                             NSWorkspace.shared.open(u)
                         }
@@ -288,13 +288,13 @@ struct StartupView: View {
                 if !sm.message.isEmpty { Text(sm.message).font(.callout).foregroundStyle(Theme.red).frame(maxWidth: .infinity, alignment: .leading) }
                 if !sm.loginNote.isEmpty { Text(sm.loginNote).font(.callout).foregroundStyle(Theme.amber).frame(maxWidth: .infinity, alignment: .leading) }
 
-                section("Abrir ao iniciar sessão", "Apps que abrem sozinhos quando você entra no Mac.", .login)
-                section("Segundo plano: agentes do usuário", "Arquivos em ~/Library/LaunchAgents. Desligar não apaga nada.", .userAgent)
-                section("Segundo plano: agentes para todos os usuários", "Arquivos em /Library/LaunchAgents (Adobe, Google, Epson e outros). Desligar vale só para a sua conta.", .systemAgent)
-                section("Segundo plano: itens registrados por apps", "Ajudantes que os próprios apps cadastraram (aparecem em Permitir em Segundo Plano).", .registered)
-                section("Daemons de sistema", "Rodam para todo o Mac e exigem administrador para mudar. Gerencie em Ajustes do Sistema.", .daemon)
+                section(L("Open at login"), L("Apps that open on their own when you log in."), .login)
+                section(L("Background: user agents"), L("Files in ~/Library/LaunchAgents. Turning off deletes nothing."), .userAgent)
+                section(L("Background: agents for all users"), L("Files in /Library/LaunchAgents (Adobe, Google, Epson and others). Turning off only applies to your account."), .systemAgent)
+                section(L("Background: items registered by apps"), L("Helpers that the apps registered themselves (they appear under Allow in the Background)."), .registered)
+                section(L("System daemons"), L("They run for the whole Mac and need an administrator to change. Manage them in System Settings."), .daemon)
 
-                Text("Itens da Apple não aparecem. Desligar um agente pode quebrar o recurso do app (por exemplo, atualizações automáticas ou plugin de certificado digital).")
+                Text(L("Apple items are not listed. Turning off an agent can break the app's feature (for example automatic updates or a digital certificate plugin)."))
                     .font(.caption).foregroundStyle(Theme.dim).frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(24)

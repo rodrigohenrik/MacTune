@@ -113,7 +113,7 @@ Mede, executa a limpeza segura (sem purge, DNS, Lixeira ou animações, que exig
 dist/MacTune.app/Contents/MacOS/MacTune --optimize-report ~/caminho/da/pasta
 ```
 
-Gera `otimizacao-headless.txt` e `.json` na pasta indicada.
+Gera `optimization-headless.txt` e `.json` na pasta indicada.
 
 ## Onde ficam os dados
 
@@ -151,7 +151,7 @@ Sources/
 - Assinatura local: o Gatekeeper pede a liberação manual na primeira abertura. Distribuir sem o aviso exige conta Apple Developer para assinar e notarizar.
 - Temperatura e ventoinhas não são lidas, porque exigem um componente com privilégio de administrador.
 - O código foi desenvolvido e testado em um Mac Intel com macOS 15. Outros ambientes não foram testados.
-- Textos da interface apenas em português do Brasil.
+- A interface do app está disponível em inglês e português do Brasil (espanhol previsto). Troque em Limpeza > Parâmetros > Idioma; vale após reiniciar.
 
 ## Ideias para o futuro
 

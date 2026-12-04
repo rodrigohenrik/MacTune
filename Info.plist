@@ -2,6 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key>
+    <array><string>en</string><string>pt-BR</string></array>
     <key>CFBundleName</key><string>MacTune</string>
     <key>CFBundleDisplayName</key><string>MacTune</string>
     <key>CFBundleIdentifier</key><string>com.rodrigohenrik.mactune</string>
@@ -15,6 +18,6 @@
     <key>NSHighResolutionCapable</key><true/>
     <key>NSPrincipalClass</key><string>NSApplication</string>
     <key>NSAppleEventsUsageDescription</key>
-    <string>O MacTune usa o Finder para esvaziar a Lixeira e pede permissão de administrador para liberar memória e limpar o DNS.</string>
+    <string>MacTune uses Finder to empty the Trash and asks for administrator permission to free memory and flush DNS.</string>
 </dict>
 </plist>

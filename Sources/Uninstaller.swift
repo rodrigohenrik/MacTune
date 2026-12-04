@@ -27,11 +27,11 @@ enum Uninstaller {
     static let removableApplePrefixes = ["com.apple.dt.", "com.apple.iWork.", "com.apple.iMovie", "com.apple.garageband"]
 
     static func protection(for bundleID: String, url: URL) -> (Bool, String) {
-        if bundleID == Bundle.main.bundleIdentifier { return (true, "Este é o próprio MacTune") }
-        if url.path.hasPrefix("/System/") { return (true, "App do sistema") }
+        if bundleID == Bundle.main.bundleIdentifier { return (true, L("This is MacTune itself")) }
+        if url.path.hasPrefix("/System/") { return (true, L("System app")) }
         if bundleID.hasPrefix("com.apple.") {
             if removableApplePrefixes.contains(where: { bundleID.hasPrefix($0) }) { return (false, "") }
-            return (true, "App da Apple protegido")
+            return (true, L("Protected Apple app"))
         }
         return (false, "")
     }
@@ -193,7 +193,7 @@ final class UninstallModel: ObservableObject {
         guard let app = selected, !app.protected, !busy else { return }
         if let running = isRunning(app) {
             running.terminate()
-            message = "O app estava aberto e recebeu o pedido para fechar. Aguarde alguns segundos e clique de novo."
+            message = L("The app was open and was asked to quit. Wait a few seconds and click again.")
             return
         }
         busy = true
@@ -203,13 +203,13 @@ final class UninstallModel: ObservableObject {
             let (moved, errors) = await Task.detached { Uninstaller.trash(urls) }.value
             busy = false
             if errors.isEmpty {
-                message = "\(app.name): \(moved) item(ns) movido(s) para a Lixeira (\(Fmt.bytes(total))). Esvazie a Lixeira para liberar o espaço."
+                message = L("%@: %ld item(s) moved to the Trash (%@). Empty the Trash to free the space.", app.name, moved, Fmt.bytes(total))
                 apps.removeAll { $0.id == app.id }
                 selected = nil
                 leftovers = []
             } else {
-                message = "Movidos: \(moved). Falhas: " + errors.joined(separator: " | ")
-                    + ". Apps instalados por pacote podem exigir remoção manual."
+                message = L("Moved: %ld. Failures: ", moved) + errors.joined(separator: " | ")
+                    + L(". Apps installed by package may need manual removal.")
             }
         }
     }

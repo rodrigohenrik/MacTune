@@ -5,17 +5,18 @@ import AppKit
 // MARK: - Navegacao
 
 enum Pane: String, CaseIterable, Identifiable {
-    case overview = "Visão geral"
-    case performance = "Desempenho"
-    case network = "Rede"
-    case disk = "Disco"
-    case clean = "Limpeza"
-    case processes = "Processos"
-    case startup = "Inicialização"
-    case uninstall = "Desinstalar"
-    case big = "Arquivos grandes"
+    case overview = "Overview"
+    case performance = "Performance"
+    case network = "Network"
+    case disk = "Disk"
+    case clean = "Cleaning"
+    case processes = "Processes"
+    case startup = "Startup"
+    case uninstall = "Uninstall"
+    case big = "Large files"
 
     var id: String { rawValue }
+    var title: String { L(rawValue) }
 
     var symbol: String {
         switch self {
@@ -70,7 +71,7 @@ struct Sidebar: View {
         Button { pane = p } label: {
             HStack(spacing: 10) {
                 Image(systemName: p.symbol).frame(width: 20)
-                Text(p.rawValue)
+                Text(p.title)
                 Spacer()
             }
             .padding(.horizontal, 12).padding(.vertical, 8)
@@ -88,14 +89,14 @@ struct Sidebar: View {
                 AppLogo(size: 32)
                 VStack(alignment: .leading, spacing: 0) {
                     Text("MacTune").font(.system(size: 18, weight: .semibold, design: .rounded))
-                    Text("Versão \(AppInfo.version)").font(.caption2).foregroundStyle(Theme.dim)
+                    Text(L("Version %@", AppInfo.version)).font(.caption2).foregroundStyle(Theme.dim)
                 }
             }
             .padding(.top, 30).padding(.bottom, 12).padding(.horizontal, 8)
 
             Text("MONITOR").font(.caption2.weight(.semibold)).foregroundStyle(Theme.dim).padding(.horizontal, 12).padding(.bottom, 2)
             ForEach(Pane.monitors) { row($0) }
-            Text("FERRAMENTAS").font(.caption2.weight(.semibold)).foregroundStyle(Theme.dim)
+            Text(L("TOOLS")).font(.caption2.weight(.semibold)).foregroundStyle(Theme.dim)
                 .padding(.horizontal, 12).padding(.top, 14).padding(.bottom, 2)
             ForEach(Pane.tools) { row($0) }
             Spacer()
@@ -103,7 +104,7 @@ struct Sidebar: View {
                 ClockCard(compact: true)
                 Divider().overlay(Theme.border)
                 HStack {
-                    Text("Memória").font(.caption).foregroundStyle(Theme.dim)
+                    Text(L("Memory")).font(.caption).foregroundStyle(Theme.dim)
                     Spacer()
                     Text(Fmt.pct(monitor.latest.ram)).font(.caption.monospacedDigit())
                 }
@@ -148,27 +149,27 @@ struct OverviewView: View {
         let l = monitor.latest
         var list: [Insight] = []
         if s.swapUsedGB > 1.0 {
-            list.append(Insight(color: Theme.red, text: String(format: "Swap alto (%.1f GB): a RAM está sob pressão. Feche apps pesados ou aumente a memória.", s.swapUsedGB)))
+            list.append(Insight(color: Theme.red, text: L("High swap (%.1f GB): RAM is under pressure. Close heavy apps or add more memory.", s.swapUsedGB)))
         } else if s.swapUsedGB > 0.3 {
-            list.append(Insight(color: Theme.amber, text: String(format: "Swap em uso (%.1f GB). Observe a aba Processos.", s.swapUsedGB)))
+            list.append(Insight(color: Theme.amber, text: L("Swap in use (%.1f GB). Check the Processes screen.", s.swapUsedGB)))
         }
         if s.pressureLevel >= 4 {
-            list.append(Insight(color: Theme.red, text: "Pressão de memória crítica. Feche apps pesados em Processos."))
+            list.append(Insight(color: Theme.red, text: L("Critical memory pressure. Close heavy apps in Processes.")))
         } else if s.pressureLevel == 2 {
-            list.append(Insight(color: Theme.amber, text: "Pressão de memória alta. O macOS já está comprimindo e usando swap."))
+            list.append(Insight(color: Theme.amber, text: L("High memory pressure. macOS is already compressing memory and using swap.")))
         }
         let avgCPU = monitor.live.suffix(60).map { $0.cpu }
         if !avgCPU.isEmpty, avgCPU.reduce(0, +) / Double(avgCPU.count) > 70 {
-            list.append(Insight(color: Theme.amber, text: "CPU alta nos últimos 2 minutos. Veja quem está consumindo em Processos."))
+            list.append(Insight(color: Theme.amber, text: L("High CPU in the last 2 minutes. See what is using it in Processes.")))
         }
         if s.diskTotalGB > 0, s.diskFreeGB / s.diskTotalGB < 0.15 {
-            list.append(Insight(color: Theme.red, text: "Menos de 15% de disco livre. Rode a limpeza ou procure arquivos grandes."))
+            list.append(Insight(color: Theme.red, text: L("Less than 15% free disk. Run the cleaning or look for large files.")))
         }
         if SystemInfo.uptimeDays >= 14 {
-            list.append(Insight(color: Theme.amber, text: "Mac ligado há \(SystemInfo.uptimeDays) dias. Reiniciar limpa swap e processos acumulados."))
+            list.append(Insight(color: Theme.amber, text: L("Mac has been on for %ld days. Restarting clears swap and accumulated processes.", SystemInfo.uptimeDays)))
         }
-        if l.ping > 150 { list.append(Insight(color: Theme.amber, text: String(format: "Latência alta (%.0f ms). Verifique a conexão.", l.ping))) }
-        if list.isEmpty { list.append(Insight(color: Theme.green, text: "Tudo certo. Nenhum problema detectado agora.")) }
+        if l.ping > 150 { list.append(Insight(color: Theme.amber, text: L("High latency (%.0f ms). Check the connection.", l.ping))) }
+        if list.isEmpty { list.append(Insight(color: Theme.green, text: L("All good. No problems detected right now."))) }
         return list
     }
 
@@ -178,26 +179,26 @@ struct OverviewView: View {
         let diskPct = s.diskTotalGB > 0 ? (1 - s.diskFreeGB / s.diskTotalGB) * 100 : 0
         VStack(spacing: 14) {
             HStack(alignment: .top) {
-                PageHeader(title: "Visão geral",
-                           subtitle: (monitor.info?.model ?? "Mac") + " · " + (monitor.info?.os ?? "") + " · ligado há " + SystemInfo.uptimeText())
+                PageHeader(title: L("Overview"),
+                           subtitle: (monitor.info?.model ?? "Mac") + " · " + (monitor.info?.os ?? "") + " · " + L("up for %@", SystemInfo.uptimeText()))
                 Button {
                     showOptimize = true
-                } label: { Label("Otimizar", systemImage: "sparkles") }
+                } label: { Label(L("Optimize"), systemImage: "sparkles") }
                 .buttonStyle(PrimaryButtonStyle())
             }
 
             HStack(alignment: .top, spacing: 14) {
                 HStack(spacing: 0) {
-                    RingGauge(value: l.cpu, title: "CPU", subtitle: "\(monitor.cores.count) núcleos", color: Theme.level(l.cpu), size: 84)
-                    RingGauge(value: l.ram, title: "Memória",
+                    RingGauge(value: l.cpu, title: "CPU", subtitle: L("%ld cores", monitor.cores.count), color: Theme.level(l.cpu), size: 84)
+                    RingGauge(value: l.ram, title: L("Memory"),
                               subtitle: String(format: "%.1f de %.0f GB", s.ramUsedGB, s.ramTotalGB), color: pressureColor(s), size: 84)
-                    RingGauge(value: diskPct, title: "Disco",
-                              subtitle: String(format: "%.0f GB livres", s.diskFreeGB), color: Theme.level(diskPct), size: 84)
+                    RingGauge(value: diskPct, title: L("Disk"),
+                              subtitle: L("%.0f GB free", s.diskFreeGB), color: Theme.level(diskPct), size: 84)
                 }
                 .padding(.vertical, 2)
                 .card()
                 VStack(alignment: .leading, spacing: 8) {
-                    CardTitle(title: "Saúde do sistema")
+                    CardTitle(title: L("System health"))
                     ForEach(insights.prefix(4)) { i in
                         HStack(alignment: .top, spacing: 8) {
                             Circle().fill(i.color).frame(width: 8, height: 8).padding(.top, 5)
@@ -213,12 +214,12 @@ struct OverviewView: View {
 
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 6) {
-                    CardTitle(title: "CPU ao vivo", value: Fmt.pct(l.cpu), color: Theme.level(l.cpu))
+                    CardTitle(title: L("Live CPU"), value: Fmt.pct(l.cpu), color: Theme.level(l.cpu))
                     SeriesChart(points: monitor.points(\.cpu, .live), color: Theme.cyan, yMax: 100, yFormat: { "\(Int($0))%" })
                 }
                 .frame(maxHeight: .infinity, alignment: .top).card()
                 VStack(alignment: .leading, spacing: 6) {
-                    CardTitle(title: "Memória · pressão \(s.pressureText)", value: Fmt.pct(l.ram), color: pressureColor(s))
+                    CardTitle(title: L("Memory · pressure %@", s.pressureText), value: Fmt.pct(l.ram), color: pressureColor(s))
                     SeriesChart(points: monitor.points(\.ram, .live), color: Theme.violet, yMax: 100, yFormat: { "\(Int($0))%" })
                 }
                 .frame(maxHeight: .infinity, alignment: .top).card()
@@ -226,7 +227,7 @@ struct OverviewView: View {
 
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 6) {
-                    CardTitle(title: "Rede", value: "↓ " + Fmt.rate(l.down) + "  ↑ " + Fmt.rate(l.up),
+                    CardTitle(title: L("Network"), value: "↓ " + Fmt.rate(l.down) + "  ↑ " + Fmt.rate(l.up),
                               legend: [("Down", Theme.cyan), ("Up", Theme.green)])
                     MultiChart(series: [
                         SeriesData(id: "Download", color: Theme.cyan, points: monitor.points(\.down, .live)),
@@ -235,11 +236,11 @@ struct OverviewView: View {
                 }
                 .frame(maxHeight: .infinity, alignment: .top).card()
                 VStack(alignment: .leading, spacing: 6) {
-                    CardTitle(title: "Disco", value: "L " + Fmt.rate(l.dr) + "  E " + Fmt.rate(l.dw),
-                              legend: [("Leitura", Theme.amber), ("Escrita", Theme.red)])
+                    CardTitle(title: L("Disk"), value: "L " + Fmt.rate(l.dr) + "  E " + Fmt.rate(l.dw),
+                              legend: [(L("Read"), Theme.amber), (L("Write"), Theme.red)])
                     MultiChart(series: [
-                        SeriesData(id: "Leitura", color: Theme.amber, points: monitor.points(\.dr, .live)),
-                        SeriesData(id: "Escrita", color: Theme.red, points: monitor.points(\.dw, .live)),
+                        SeriesData(id: L("Read"), color: Theme.amber, points: monitor.points(\.dr, .live)),
+                        SeriesData(id: L("Write"), color: Theme.red, points: monitor.points(\.dw, .live)),
                     ], yFormat: { Fmt.rate($0) })
                 }
                 .frame(maxHeight: .infinity, alignment: .top).card()
@@ -272,19 +273,19 @@ struct MacInfoCard: View {
     var body: some View {
         let i = monitor.info
         VStack(alignment: .leading, spacing: 12) {
-            CardTitle(title: "Seu Mac")
+            CardTitle(title: L("Your Mac"))
             if i == nil {
-                HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Lendo informações do sistema").foregroundStyle(Theme.dim) }
+                HStack(spacing: 8) { ProgressView().controlSize(.small); Text(L("Reading system information")).foregroundStyle(Theme.dim) }
             } else {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .topLeading), count: 4), alignment: .leading, spacing: 14) {
-                    InfoCell(label: "Modelo", value: "\(i?.model ?? "") (\(i?.identifier ?? ""))")
-                    InfoCell(label: "Processador", value: i?.chip ?? "n/d")
-                    InfoCell(label: "Núcleos", value: i?.cores ?? "n/d")
-                    InfoCell(label: "Memória", value: i?.memory ?? "n/d")
-                    InfoCell(label: "Placa de vídeo", value: i?.gpu ?? "n/d")
-                    InfoCell(label: "Resolução", value: i?.resolution ?? "n/d")
-                    InfoCell(label: "Sistema", value: i?.os ?? "n/d")
-                    InfoCell(label: "Saúde do SSD (SMART)", value: i?.smart ?? "n/d")
+                    InfoCell(label: L("Model"), value: "\(i?.model ?? "") (\(i?.identifier ?? ""))")
+                    InfoCell(label: L("Processor"), value: i?.chip ?? L("n/a"))
+                    InfoCell(label: L("Cores"), value: i?.cores ?? L("n/a"))
+                    InfoCell(label: L("Memory"), value: i?.memory ?? L("n/a"))
+                    InfoCell(label: L("Graphics"), value: i?.gpu ?? L("n/a"))
+                    InfoCell(label: L("Resolution"), value: i?.resolution ?? L("n/a"))
+                    InfoCell(label: L("System"), value: i?.os ?? L("n/a"))
+                    InfoCell(label: L("SSD health (SMART)"), value: i?.smart ?? L("n/a"))
                 }
             }
         }
@@ -300,10 +301,10 @@ struct PerformanceView: View {
     @State private var range: HistRange = .h1
 
     private func stat(_ pts: [ChartPoint], _ f: (Double) -> String) -> String {
-        guard !pts.isEmpty else { return "sem dados ainda" }
+        guard !pts.isEmpty else { return L("no data yet") }
         let avg = pts.map { $0.v }.reduce(0, +) / Double(pts.count)
         let mx = pts.map { $0.v }.max() ?? 0
-        return "média \(f(avg)) · pico \(f(mx))"
+        return L("average %@ · peak %@", f(avg), f(mx))
     }
 
     var body: some View {
@@ -313,9 +314,9 @@ struct PerformanceView: View {
         let days = range == .d7
         VStack(spacing: 14) {
             HStack {
-                PageHeader(title: "Desempenho", subtitle: "Histórico guardado enquanto o MacTune estiver aberto, inclusive na barra de menus.")
+                PageHeader(title: L("Performance"), subtitle: L("History is kept while MacTune is open, including in the menu bar."))
                 RangePicker(range: $range)
-                Button("Apagar histórico") { monitor.resetHistory() }.buttonStyle(GhostButtonStyle())
+                Button(L("Clear history")) { monitor.resetHistory() }.buttonStyle(GhostButtonStyle())
             }
             VStack(alignment: .leading, spacing: 6) {
                 CardTitle(title: "CPU", value: stat(cpu, { String(format: "%.0f%%", $0) }))
@@ -324,18 +325,18 @@ struct PerformanceView: View {
             .frame(maxHeight: .infinity, alignment: .top).card()
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 6) {
-                    CardTitle(title: "Memória", value: stat(ram, { String(format: "%.0f%%", $0) }))
+                    CardTitle(title: L("Memory"), value: stat(ram, { String(format: "%.0f%%", $0) }))
                     SeriesChart(points: ram, color: Theme.violet, yMax: 100, yFormat: { "\(Int($0))%" }, dayLabels: days)
                 }
                 .frame(maxHeight: .infinity, alignment: .top).card()
                 VStack(alignment: .leading, spacing: 6) {
-                    CardTitle(title: "Swap em uso", value: stat(swap, { String(format: "%.2f GB", $0) }))
+                    CardTitle(title: L("Swap in use"), value: stat(swap, { String(format: "%.2f GB", $0) }))
                     SeriesChart(points: swap, color: Theme.amber, yFormat: { String(format: "%.1f GB", $0) }, dayLabels: days)
                 }
                 .frame(maxHeight: .infinity, alignment: .top).card()
             }
             VStack(alignment: .leading, spacing: 8) {
-                CardTitle(title: "Carga por núcleo (agora)")
+                CardTitle(title: L("Per-core load (now)"))
                 ForEach(Array(monitor.cores.enumerated()), id: \.offset) { i, v in
                     HStack(spacing: 10) {
                         Text("N\(i + 1)").font(.caption).foregroundStyle(Theme.dim).frame(width: 26, alignment: .leading)
@@ -367,7 +368,7 @@ struct NetworkView: View {
     @State private var localIP = "..."
     @State private var iface = "..."
     @State private var wifi: WifiInfo? = nil
-    @State private var publicIP = "não consultado"
+    @State private var publicIP = L("not checked")
     @State private var testing = false
     @State private var result: SpeedResult? = nil
     @State private var testFailed = false
@@ -375,7 +376,7 @@ struct NetworkView: View {
 
     private let brewCmd = "brew tap teamookla/speedtest && brew install speedtest"
 
-    private func pingText(_ v: Double) -> String { v < 0 ? "sem resposta" : String(format: "%.0f ms", v) }
+    private func pingText(_ v: Double) -> String { v < 0 ? L("no response") : String(format: "%.0f ms", v) }
 
     private func refreshInfo() {
         DispatchQueue.global().async {
@@ -399,17 +400,17 @@ struct NetworkView: View {
         let days = range == .d7
         VStack(spacing: 14) {
             HStack {
-                PageHeader(title: "Rede", subtitle: "Velocidade em tempo real, latência para 1.1.1.1 e informações da conexão.")
+                PageHeader(title: L("Network"), subtitle: L("Real-time speed, latency to 1.1.1.1 and connection info."))
                 RangePicker(range: $range)
             }
             HStack(spacing: 14) {
                 tile("Download", Fmt.rate(l.down), Theme.cyan)
                 tile("Upload", Fmt.rate(l.up), Theme.green)
-                tile("Latência", pingText(l.ping), l.ping < 0 ? Theme.red : (l.ping > 100 ? Theme.amber : Theme.text))
+                tile(L("Latency"), pingText(l.ping), l.ping < 0 ? Theme.red : (l.ping > 100 ? Theme.amber : Theme.text))
             }
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 6) {
-                    CardTitle(title: "Tráfego", legend: [("Download", Theme.cyan), ("Upload", Theme.green)])
+                    CardTitle(title: L("Traffic"), legend: [("Download", Theme.cyan), ("Upload", Theme.green)])
                     MultiChart(series: [
                         SeriesData(id: "Download", color: Theme.cyan, points: monitor.points(\.down, range)),
                         SeriesData(id: "Upload", color: Theme.green, points: monitor.points(\.up, range)),
@@ -417,7 +418,7 @@ struct NetworkView: View {
                 }
                 .frame(maxHeight: .infinity, alignment: .top).card()
                 VStack(alignment: .leading, spacing: 6) {
-                    CardTitle(title: "Latência (ms)")
+                    CardTitle(title: L("Latency (ms)"))
                     SeriesChart(points: monitor.points(\.ping, range), color: Theme.amber,
                                 yFormat: { String(format: "%.0f", $0) }, dayLabels: days)
                 }
@@ -426,22 +427,22 @@ struct NetworkView: View {
 
             HStack(alignment: .top, spacing: 14) {
                 VStack(alignment: .leading, spacing: 10) {
-                    CardTitle(title: "Conexão")
+                    CardTitle(title: L("Connection"))
                     LazyVGrid(columns: [GridItem(.flexible(), alignment: .topLeading), GridItem(.flexible(), alignment: .topLeading), GridItem(.flexible(), alignment: .topLeading)], alignment: .leading, spacing: 10) {
-                        InfoCell(label: "Interface padrão", value: iface)
-                        InfoCell(label: "IP local", value: localIP)
-                        InfoCell(label: "IP público", value: publicIP)
-                        InfoCell(label: "Wi-Fi", value: wifi.map { $0.ssid } ?? "não conectado")
-                        InfoCell(label: "Sinal / taxa", value: wifi.map { "\($0.rssi) dBm · \(Int($0.rate)) Mbps" } ?? "n/d")
+                        InfoCell(label: L("Default interface"), value: iface)
+                        InfoCell(label: L("Local IP"), value: localIP)
+                        InfoCell(label: L("Public IP"), value: publicIP)
+                        InfoCell(label: "Wi-Fi", value: wifi.map { $0.ssid } ?? L("not connected"))
+                        InfoCell(label: L("Signal / rate"), value: wifi.map { "\($0.rssi) dBm · \(Int($0.rate)) Mbps" } ?? L("n/a"))
                     }
                     HStack {
-                        Button("Atualizar") { refreshInfo() }.buttonStyle(GhostButtonStyle())
-                        Button("Consultar IP público") {
+                        Button(L("Refresh")) { refreshInfo() }.buttonStyle(GhostButtonStyle())
+                        Button(L("Check public IP")) {
                             publicIP = "consultando..."
                             Task { publicIP = await SystemInfo.publicIP() }
                         }.buttonStyle(GhostButtonStyle())
                     }
-                    Text("O IP público vem de api.ipify.org, só quando você clica.")
+                    Text(L("The public IP comes from api.ipify.org, only when you click."))
                         .font(.caption2).foregroundStyle(Theme.dim)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -449,7 +450,7 @@ struct NetworkView: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
-                        CardTitle(title: "Teste de velocidade")
+                        CardTitle(title: L("Speed test"))
                         Picker("", selection: $engine) {
                             Text("Apple").tag("apple")
                             Text("Ookla").tag("ookla")
@@ -460,24 +461,24 @@ struct NetworkView: View {
                         HStack(spacing: 16) {
                             InfoCell(label: "Download", value: String(format: "%.0f Mbps", r.down))
                             InfoCell(label: "Upload", value: String(format: "%.0f Mbps", r.up))
-                            InfoCell(label: "Latência", value: r.rtt > 0 ? String(format: "%.0f ms", r.rtt) : "n/d")
+                            InfoCell(label: L("Latency"), value: r.rtt > 0 ? String(format: "%.0f ms", r.rtt) : L("n/a"))
                         }
-                        Text("Motor: \(r.engine)" + (r.server.isEmpty ? "" : " · \(r.server)") + (r.isp.isEmpty ? "" : " · \(r.isp)"))
+                        Text(L("Engine: %@", r.engine) + (r.server.isEmpty ? "" : " · \(r.server)") + (r.isp.isEmpty ? "" : " · \(r.isp)"))
                             .font(.caption).foregroundStyle(Theme.dim).lineLimit(1)
                     } else if testFailed {
-                        Text("Não foi possível concluir o teste. Verifique a conexão.").font(.callout).foregroundStyle(Theme.amber)
+                        Text(L("Could not complete the test. Check the connection.")).font(.callout).foregroundStyle(Theme.amber)
                     } else if engine == "ookla" && !ooklaInstalled {
-                        Text("CLI da Ookla não encontrado. Instale no Terminal com o comando abaixo, ou use o motor Apple.")
+                        Text(L("Ookla CLI not found. Install it in Terminal with the command below, or use the Apple engine."))
                             .font(.callout).foregroundStyle(Theme.amber)
                         Text(brewCmd).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
                     } else {
                         Text(engine == "ookla"
-                             ? "Usa o Speedtest CLI oficial da Ookla (servidores do Speedtest). Consome banda por cerca de 30 segundos."
-                             : "Usa a ferramenta nativa do macOS (networkQuality). Leva cerca de 20 segundos e consome banda.")
+                             ? L("Uses the official Ookla Speedtest CLI (Speedtest servers). Uses bandwidth for about 30 seconds.")
+                             : L("Uses the native macOS tool (networkQuality). Takes about 20 seconds and uses bandwidth."))
                             .font(.callout).foregroundStyle(Theme.dim)
                     }
                     HStack {
-                        Button(testing ? "Testando..." : "Iniciar teste") {
+                        Button(testing ? L("Testing...") : L("Start test")) {
                             testing = true; testFailed = false; result = nil
                             let useOokla = engine == "ookla"
                             DispatchQueue.global().async {
@@ -489,7 +490,7 @@ struct NetworkView: View {
                         .disabled(testing || (engine == "ookla" && !ooklaInstalled))
                         if testing { ProgressView().controlSize(.small) }
                         if engine == "ookla" && !ooklaInstalled {
-                            Button("Copiar comando") {
+                            Button(L("Copy command")) {
                                 NSPasteboard.general.clearContents()
                                 NSPasteboard.general.setString(brewCmd, forType: .string)
                             }.buttonStyle(GhostButtonStyle())
@@ -519,21 +520,21 @@ struct DiskView: View {
         let used = max(s.diskTotalGB - s.diskFreeGB, 0)
         let usedPct = s.diskTotalGB > 0 ? used / s.diskTotalGB * 100 : 0
         VStack(spacing: 14) {
-            PageHeader(title: "Disco", subtitle: "Espaço, mapa de uso por categoria e atividade de leitura e escrita.")
+            PageHeader(title: L("Disk"), subtitle: L("Space, usage map by category and read and write activity."))
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 8) {
-                    CardTitle(title: "Espaço", value: String(format: "%.0f GB livres", s.diskFreeGB))
+                    CardTitle(title: L("Space"), value: L("%.0f GB free", s.diskFreeGB))
                     ProgressView(value: min(usedPct, 100), total: 100).tint(Theme.level(usedPct))
-                    Text(String(format: "%.0f GB usados de %.0f GB (%.0f%%)", used, s.diskTotalGB, usedPct))
+                    Text(L("%.0f GB used of %.0f GB (%.0f%%)", used, s.diskTotalGB, usedPct))
                         .font(.callout).foregroundStyle(Theme.dim)
                 }.frame(maxWidth: .infinity, alignment: .leading).card()
                 HStack(spacing: 24) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Leitura").font(.caption).foregroundStyle(Theme.dim)
+                        Text(L("Read")).font(.caption).foregroundStyle(Theme.dim)
                         Text(Fmt.rate(l.dr)).font(.system(size: 20, weight: .semibold, design: .rounded)).foregroundStyle(Theme.amber)
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Escrita").font(.caption).foregroundStyle(Theme.dim)
+                        Text(L("Write")).font(.caption).foregroundStyle(Theme.dim)
                         Text(Fmt.rate(l.dw)).font(.system(size: 20, weight: .semibold, design: .rounded)).foregroundStyle(Theme.red)
                     }
                 }
@@ -542,20 +543,20 @@ struct DiskView: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    CardTitle(title: "Atividade do disco", legend: [("Leitura", Theme.amber), ("Escrita", Theme.red)])
+                    CardTitle(title: L("Disk activity"), legend: [(L("Read"), Theme.amber), (L("Write"), Theme.red)])
                     RangePicker(range: $range)
                 }
                 MultiChart(series: [
-                    SeriesData(id: "Leitura", color: Theme.amber, points: monitor.points(\.dr, range)),
-                    SeriesData(id: "Escrita", color: Theme.red, points: monitor.points(\.dw, range)),
+                    SeriesData(id: L("Read"), color: Theme.amber, points: monitor.points(\.dr, range)),
+                    SeriesData(id: L("Write"), color: Theme.red, points: monitor.points(\.dw, range)),
                 ], yFormat: { Fmt.rate($0) }, dayLabels: range == .d7)
             }
             .frame(maxHeight: .infinity, alignment: .top).card()
 
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    CardTitle(title: "Mapa de uso por categoria")
-                    Button(analyzing ? "Analisando..." : "Analisar") {
+                    CardTitle(title: L("Usage map by category"))
+                    Button(analyzing ? L("Analyzing...") : L("Analyze")) {
                         analyzing = true
                         categories = []
                         DispatchQueue.global().async {
@@ -570,11 +571,11 @@ struct DiskView: View {
                     if analyzing { ProgressView().controlSize(.small) }
                 }
                 if categories.isEmpty {
-                    Text("Clique em Analisar. Pode levar de 1 a 3 minutos e o macOS pode pedir acesso a Documentos, Downloads e Desktop.")
+                    Text(L("Click Analyze. It can take 1 to 3 minutes and macOS may ask for access to Documents, Downloads and Desktop."))
                         .font(.callout).foregroundStyle(Theme.dim)
                 } else {
                     Chart(categories.sorted { $0.gb > $1.gb }) { c in
-                        BarMark(x: .value("GB", c.gb), y: .value("Categoria", c.id))
+                        BarMark(x: .value("GB", c.gb), y: .value(L("Category"), c.id))
                             .foregroundStyle(LinearGradient(colors: [Theme.violet, Theme.cyan], startPoint: .leading, endPoint: .trailing))
                             .cornerRadius(3)
                             .annotation(position: .trailing) {
@@ -585,7 +586,7 @@ struct DiskView: View {
                     .chartYAxis { AxisMarks { _ in AxisValueLabel().font(.caption).foregroundStyle(Theme.text) } }
                     .frame(height: CGFloat(max(categories.count, 1)) * 22 + 6)
                     let sum = categories.reduce(0) { $0 + $1.gb }
-                    Text(String(format: "Soma analisada: %.1f GB. O restante (sistema, snapshots, outros usuários) não aparece aqui.", sum))
+                    Text(L("Analyzed total: %.1f GB. The rest (system, snapshots, other users) is not shown here.", sum))
                         .font(.caption2).foregroundStyle(Theme.dim)
                 }
             }

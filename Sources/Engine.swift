@@ -13,41 +13,41 @@ struct CleanTask: Identifiable, Hashable {
     var defaultOn = false
 
     static let all: [CleanTask] = [
-        CleanTask(id: "caches", title: "Caches de aplicativos",
-                  detail: "Library/Caches de apps de terceiros. Pula apps abertos e pastas protegidas.",
-                  symbol: "internaldrive", group: "Arquivos", defaultOn: true),
-        CleanTask(id: "logs", title: "Logs e relatórios de crash",
-                  detail: "Library/Logs e CrashReporter com mais de 14 dias.",
-                  symbol: "doc.text", group: "Arquivos", defaultOn: true),
-        CleanTask(id: "dotcache", title: "Pasta ~/.cache",
-                  detail: "Caches de ferramentas de linha de comando. Modelos de IA são preservados.",
-                  symbol: "folder", group: "Arquivos", defaultOn: true),
-        CleanTask(id: "trash", title: "Esvaziar a Lixeira",
-                  detail: "Permanente. Pede permissão para controlar o Finder.",
-                  symbol: "trash", group: "Arquivos"),
+        CleanTask(id: "caches", title: L("App caches"),
+                  detail: L("Third-party app caches in Library/Caches. Skips open apps and protected folders."),
+                  symbol: "internaldrive", group: "Files", defaultOn: true),
+        CleanTask(id: "logs", title: L("Logs and crash reports"),
+                  detail: L("Library/Logs and CrashReporter older than 14 days."),
+                  symbol: "doc.text", group: "Files", defaultOn: true),
+        CleanTask(id: "dotcache", title: L("~/.cache folder"),
+                  detail: L("Command-line tool caches. AI models are preserved."),
+                  symbol: "folder", group: "Files", defaultOn: true),
+        CleanTask(id: "trash", title: L("Empty the Trash"),
+                  detail: L("Permanent. Asks for permission to control Finder."),
+                  symbol: "trash", group: "Files"),
 
-        CleanTask(id: "npm", title: "Cache do npm",
-                  detail: "~/.npm/_cacache. O npm recria sozinho.",
-                  symbol: "shippingbox", group: "Desenvolvimento", defaultOn: true),
+        CleanTask(id: "npm", title: L("npm cache"),
+                  detail: L("~/.npm/_cacache. npm rebuilds it on its own."),
+                  symbol: "shippingbox", group: "Development", defaultOn: true),
         CleanTask(id: "xcode", title: "Xcode DerivedData",
-                  detail: "Artefatos de build do Xcode.",
-                  symbol: "hammer", group: "Desenvolvimento", defaultOn: true),
+                  detail: L("Xcode build artifacts."),
+                  symbol: "hammer", group: "Development", defaultOn: true),
         CleanTask(id: "brew", title: "Homebrew",
-                  detail: "brew cleanup e autoremove (pacotes órfãos).",
-                  symbol: "mug", group: "Desenvolvimento", defaultOn: true),
+                  detail: L("brew cleanup and autoremove (orphaned packages)."),
+                  symbol: "mug", group: "Development", defaultOn: true),
         CleanTask(id: "docker", title: "Docker / Colima",
-                  detail: "Remove containers parados, imagens soltas e cache de build. Volumes são preservados.",
-                  symbol: "shippingbox.circle", group: "Desenvolvimento"),
+                  detail: L("Removes stopped containers, dangling images and build cache. Volumes are preserved."),
+                  symbol: "shippingbox.circle", group: "Development"),
 
-        CleanTask(id: "memory", title: "Liberar memória inativa",
-                  detail: "Executa purge. Efeito temporário. Pede senha de administrador.",
-                  symbol: "memorychip", group: "Sistema", needsAdmin: true),
-        CleanTask(id: "dns", title: "Limpar cache de DNS",
-                  detail: "Útil quando sites não resolvem. Pede senha de administrador.",
-                  symbol: "network", group: "Sistema", needsAdmin: true),
-        CleanTask(id: "animations", title: "Reduzir animações",
-                  detail: "Desliga animações do Dock e das janelas. Reversível na aba Limpeza.",
-                  symbol: "bolt", group: "Sistema"),
+        CleanTask(id: "memory", title: L("Free inactive memory"),
+                  detail: L("Runs purge. Temporary effect. Asks for the administrator password."),
+                  symbol: "memorychip", group: "System", needsAdmin: true),
+        CleanTask(id: "dns", title: L("Flush DNS cache"),
+                  detail: L("Useful when sites do not resolve. Asks for the administrator password."),
+                  symbol: "network", group: "System", needsAdmin: true),
+        CleanTask(id: "animations", title: L("Reduce animations"),
+                  detail: L("Turns off Dock and window animations. Reversible in the Cleaning screen."),
+                  symbol: "bolt", group: "System"),
     ]
 }
 
@@ -220,7 +220,7 @@ enum Engine {
         var err: NSDictionary?
         NSAppleScript(source: source)?.executeAndReturnError(&err)
         if let err = err {
-            return (err[NSAppleScript.errorMessage] as? String) ?? "erro desconhecido"
+            return (err[NSAppleScript.errorMessage] as? String) ?? L("unknown error")
         }
         return nil
     }
@@ -251,7 +251,7 @@ enum Engine {
                 if ownerRunning(name, running) { skipped.append(name); continue }
                 total += cleanOld(child, days: days, apply: apply)
             }
-            return (total, skipped.isEmpty ? "" : "pulados (app aberto): " + skipped.joined(separator: ", "))
+            return (total, skipped.isEmpty ? "" : L("skipped (app open): ") + skipped.joined(separator: ", "))
 
         case "logs":
             let a = cleanOld(lib.appendingPathComponent("Logs"), days: 14, apply: apply)
@@ -277,22 +277,22 @@ enum Engine {
 
         case "brew":
             guard let brew = firstExecutable(["/usr/local/bin/brew", "/opt/homebrew/bin/brew"]) else {
-                return (0, "Homebrew não encontrado")
+                return (0, L("Homebrew not found"))
             }
             let size = dirSize(lib.appendingPathComponent("Caches/Homebrew"))
             if apply { sh("\(brew) cleanup -s --prune=\(days); \(brew) autoremove") }
-            return (size, "valor estimado")
+            return (size, L("estimated value"))
 
         case "docker":
             guard let docker = firstExecutable(["/usr/local/bin/docker", "/opt/homebrew/bin/docker"]) else {
-                return (0, "Docker não encontrado")
+                return (0, L("Docker not found"))
             }
-            if sh("\(docker) info").status != 0 { return (0, "Docker/Colima parado") }
+            if sh("\(docker) info").status != 0 { return (0, L("Docker/Colima stopped")) }
             if apply {
                 sh("\(docker) system prune -f; \(docker) builder prune -f")
-                return (0, "prune executado, volumes preservados")
+                return (0, L("prune done, volumes preserved"))
             }
-            return (0, "prune sem volumes")
+            return (0, L("prune without volumes"))
 
         case "animations":
             if apply { setAnimations(reduced: true) }

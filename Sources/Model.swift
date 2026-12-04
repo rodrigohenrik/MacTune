@@ -39,7 +39,7 @@ final class AppModel: ObservableObject {
         busy = true
         estimates = [:]
         summary = ""
-        log = ["Simulando. Nada será apagado."]
+        log = [L("Simulating. Nothing will be deleted.")]
         let enabled = Prefs.enabledSet()
         let days = Prefs.days
         let running = runningNames()
@@ -53,12 +53,12 @@ final class AppModel: ObservableObject {
                 if bytes > 0 {
                     result[id] = Fmt.bytes(bytes)
                 } else {
-                    result[id] = note.isEmpty ? "nada a limpar" : note
+                    result[id] = note.isEmpty ? L("nothing to clean") : note
                 }
             }
             estimates = result
             busy = false
-            add("Simulação concluída.")
+            add(L("Simulation complete."))
         }
     }
 
@@ -82,18 +82,18 @@ final class AppModel: ObservableObject {
                 case "memory", "dns":
                     continue
                 case "trash":
-                    add("Executando: \(t.title)")
+                    add(L("Running: %@", t.title))
                     let size = await Task.detached {
                         Engine.dirSize(Engine.home.appendingPathComponent(".Trash"))
                     }.value
                     if let err = Engine.emptyTrash() {
-                        add("Lixeira: \(err)")
+                        add(L("Trash: %@", err))
                     } else {
                         total += size
-                        add("Lixeira esvaziada (\(Fmt.bytes(size)))")
+                        add(L("Trash emptied (%@)", Fmt.bytes(size)))
                     }
                 default:
-                    add("Executando: \(t.title)")
+                    add(L("Running: %@", t.title))
                     let (bytes, note) = await Task.detached {
                         Engine.perform(id, days: days, running: running, apply: true)
                     }.value
@@ -111,17 +111,17 @@ final class AppModel: ObservableObject {
                 cmds.append("/usr/bin/killall -HUP mDNSResponder")
             }
             if !cmds.isEmpty {
-                add("Pedindo permissão de administrador")
+                add(L("Asking for administrator permission"))
                 if let err = Engine.runAdmin(cmds.joined(separator: "; ")) {
-                    add("Memória/DNS: \(err)")
+                    add(L("Memory/DNS: %@", err))
                 } else {
-                    add("Memória/DNS: concluído")
+                    add(L("Memory/DNS: done"))
                 }
             }
 
             let after = Stats.read()
             let diskGain = max(0, after.diskFreeGB - before.diskFreeGB)
-            summary = String(format: "Estimado liberado: %@. Disco livre +%.2f GB. RAM em uso: %.1f GB -> %.1f GB.",
+            summary = L("Estimated freed: %@. Free disk +%.2f GB. RAM in use: %.1f GB -> %.1f GB.",
                              Fmt.bytes(total), diskGain, before.ramUsedGB, after.ramUsedGB)
             add(summary)
             busy = false
