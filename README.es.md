@@ -44,13 +44,18 @@ La interfaz de la app (aquí en inglés; también existe en portugués). Los dat
 
 - macOS 13 o posterior.
 - Para compilar: Xcode Command Line Tools (`xcode-select --install`). No se necesita Xcode completo.
-- `build.sh` compila para la arquitectura de la máquina donde se ejecuta. Una compilación Intel funciona en Apple Silicon mediante Rosetta.
+- `build.sh` genera una app universal (Apple Silicon e Intel) por defecto. Para una sola arquitectura, ejecuta `ARCHS=arm64 ./build.sh` o `ARCHS=x86_64 ./build.sh`.
 
 ## Instalación
 
 1. Descarga `MacTune.dmg` desde la [última release](https://github.com/rodrigohenrik/MacTune/releases/latest), o genera el instalador (ver Compilar) y abre `dist/MacTune.dmg`.
 2. Arrastra MacTune a la carpeta Aplicaciones, como indica la ventana del instalador.
-3. En el primer arranque, macOS puede bloquear la app, porque la firma es local (ad-hoc), sin certificado de Apple. Haz clic derecho en la app, elige Abrir y confirma. Si la opción no aparece, abre la app una vez y ve a Ajustes del Sistema, Privacidad y seguridad, Abrir de todos modos.
+3. En el primer arranque, macOS bloquea la app, porque la firma es local (ad-hoc), sin certificado de Apple. Es lo esperado. Haz clic en **OK** (no en Mover a la papelera) y luego:
+   - **macOS 15 o posterior:** abre Ajustes del Sistema, Privacidad y seguridad, baja hasta Seguridad, haz clic en **Abrir de todos modos** junto al mensaje de MacTune y confirma con Touch ID o tu contraseña. Clic derecho, Abrir ya no funciona en macOS 15.
+   - **macOS 14 o anterior:** haz clic derecho en la app, elige Abrir y confirma.
+   - **Alternativa por Terminal:** `xattr -dr com.apple.quarantine /Applications/MacTune.app`
+
+   Esta aprobación se pide una sola vez.
 
 ## Compilar
 
@@ -80,6 +85,7 @@ macOS pide cada uno la primera vez que se usa la función:
 - **Notificaciones:** alertas.
 - **Administrador:** solo para la purga de memoria y la limpieza de DNS. La app usa el diálogo estándar de macOS y nunca ve la contraseña.
 - **Acceso a carpetas (Documentos, Descargas, Escritorio):** análisis de disco y Archivos grandes.
+- **Ubicación:** solo para leer el nombre de la red Wi-Fi, que macOS vincula a este permiso. Tu ubicación nunca se lee ni se guarda. Si la niegas, la pantalla Red muestra la conexión sin el nombre.
 
 ## Seguridad: qué borra la app
 
@@ -142,7 +148,9 @@ No se envía nada a internet. Las únicas consultas externas son la IP pública 
 ```
 Info.plist              Metadatos de la app (versión 1.0, bundle id)
 build.sh                Compila, firma y crea el DMG
-Tools/                  Generadores del ícono y del fondo del instalador
+Tools/                  Generadores del ícono y del fondo del instalador, verificador de textos
+Resources/              Traducciones (en.lproj, pt-BR.lproj)
+docs/                   Capturas de pantalla usadas en este README
 Sources/
   MacTuneApp.swift      Punto de entrada, ventana, barra de menús, modo headless
   Monitor.swift         Muestreo (CPU, red, disco) e historial
@@ -153,6 +161,8 @@ Sources/
   Optimizer.swift       Medición antes y después e informe
   OptimizeView.swift    Pantalla animada de optimización
   Alerts.swift          Notificaciones
+  I18n.swift            Localización y selector de idioma
+  LocationAccess.swift  Permiso de Ubicación (necesario para el nombre del Wi-Fi)
   Startup.swift         Elementos de inicio
   Uninstaller.swift     Desinstalador
   ViewsCore.swift       Tema, componentes, gráficos
@@ -164,12 +174,12 @@ Sources/
 
 - Firma local: Gatekeeper pide aprobación manual en el primer arranque. Distribuir sin el aviso exige una cuenta Apple Developer para firmar y notarizar.
 - No se leen la temperatura ni los ventiladores, porque requieren un componente con privilegios de administrador.
-- El código se desarrolló y probó en un Mac Intel con macOS 15. No se probaron otros entornos.
-- La interfaz está por ahora solo en portugués de Brasil.
+- La app es una compilación universal (Apple Silicon e Intel). Se desarrolló en un Mac Intel con macOS 15, así que la versión para Apple Silicon tuvo menos pruebas. Informa cualquier problema.
+- La interfaz está disponible en inglés y portugués (BR). El español está previsto.
 
 ## Ideas para el futuro
 
-- Compilación universal (Intel y Apple Silicon).
+- Interfaz en español.
 - Limpieza programada con resumen semanal.
 - Búsqueda de instaladores olvidados y archivos duplicados.
 - Firma y notarización.

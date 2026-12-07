@@ -23,11 +23,14 @@ swiftc -swift-version 5 -parse-as-library -target x86_64-apple-macos13.0 -typech
 # every L("...") key must exist in the Portuguese strings file
 python3 Tools/check_strings.py
 
-# full build: app, local signature and DMG in dist/
+# full build: universal app (arm64 + x86_64), local signature and DMG in dist/
 ./build.sh
+
+# faster build for your own architecture only
+ARCHS=$(uname -m) ./build.sh
 ```
 
-A full build takes a few minutes. Do not run two builds at the same time.
+A universal build takes about five minutes. Do not run two builds at the same time.
 
 ## Code guidelines
 

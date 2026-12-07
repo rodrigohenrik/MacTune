@@ -44,13 +44,18 @@ A interface do app (aqui em inglês; também existe em português). Dados da red
 
 - macOS 13 ou mais recente.
 - Para compilar: Xcode Command Line Tools (`xcode-select --install`). Não precisa do Xcode completo.
-- O `build.sh` compila para a arquitetura da máquina em que roda. Um build Intel roda em Apple Silicon via Rosetta.
+- O `build.sh` gera um app universal (Apple Silicon e Intel) por padrão. Para uma só arquitetura, rode `ARCHS=arm64 ./build.sh` ou `ARCHS=x86_64 ./build.sh`.
 
 ## Instalação
 
 1. Baixe o `MacTune.dmg` na [última release](https://github.com/rodrigohenrik/MacTune/releases/latest), ou gere o instalador (veja Compilar) e abra `dist/MacTune.dmg`.
 2. Arraste o MacTune para a pasta Aplicativos, como indica a janela do instalador.
-3. Na primeira abertura, o macOS pode bloquear o app, porque a assinatura é local (ad-hoc), sem certificado da Apple. Clique com o botão direito no app, escolha Abrir e confirme. Se não aparecer a opção, abra uma vez e vá em Ajustes do Sistema, Privacidade e Segurança, Abrir Mesmo Assim.
+3. Na primeira abertura, o macOS bloqueia o app, porque a assinatura é local (ad-hoc), sem certificado da Apple. Isso é esperado. Clique em **OK** (não em Mover para o Lixo) e depois:
+   - **macOS 15 ou mais novo:** abra Ajustes do Sistema, Privacidade e Segurança, role até Segurança, clique em **Abrir Mesmo Assim** ao lado da mensagem do MacTune e confirme com Touch ID ou senha. Botão direito, Abrir não funciona mais no macOS 15.
+   - **macOS 14 ou anterior:** clique com o botão direito no app, escolha Abrir e confirme.
+   - **Alternativa pelo Terminal:** `xattr -dr com.apple.quarantine /Applications/MacTune.app`
+
+   Essa aprovação é pedida uma única vez.
 
 ## Compilar
 
@@ -80,6 +85,7 @@ O macOS pede cada uma na hora em que a função é usada:
 - **Notificações:** alertas.
 - **Administrador:** só para purge de memória e limpeza de DNS. O app usa o diálogo padrão do macOS e nunca vê a senha.
 - **Acesso a pastas (Documentos, Downloads, Desktop):** análise de disco e Arquivos grandes.
+- **Localização:** apenas para ler o nome da rede Wi-Fi, que o macOS vincula a essa permissão. Sua localização nunca é lida nem guardada. Se negar, a tela Rede mostra a conexão sem o nome.
 
 ## Segurança: o que o app apaga
 
@@ -142,7 +148,9 @@ Nada é enviado para a internet. As únicas consultas externas são o IP públic
 ```
 Info.plist              Metadados do app (versão 1.0, bundle id)
 build.sh                Compila, assina e gera o DMG
-Tools/                  Gerador do ícone e do fundo do instalador
+Tools/                  Geradores do ícone e do fundo do instalador, verificador de textos
+Resources/              Traduções (en.lproj, pt-BR.lproj)
+docs/                   Capturas de tela usadas neste README
 Sources/
   MacTuneApp.swift      Entrada, janela, barra de menus, modo headless
   Monitor.swift         Amostragem (CPU, rede, disco) e histórico
@@ -153,6 +161,8 @@ Sources/
   Optimizer.swift       Medição antes e depois e relatório
   OptimizeView.swift    Tela animada de otimização
   Alerts.swift          Notificações
+  I18n.swift            Localização e seletor de idioma
+  LocationAccess.swift  Permissão de Localização (necessária para o nome do Wi-Fi)
   Startup.swift         Inicialização
   Uninstaller.swift     Desinstalador
   ViewsCore.swift       Tema, componentes, gráficos
@@ -164,12 +174,12 @@ Sources/
 
 - Assinatura local: o Gatekeeper pede a liberação manual na primeira abertura. Distribuir sem o aviso exige conta Apple Developer para assinar e notarizar.
 - Temperatura e ventoinhas não são lidas, porque exigem um componente com privilégio de administrador.
-- O código foi desenvolvido e testado em um Mac Intel com macOS 15. Outros ambientes não foram testados.
-- Textos da interface apenas em português do Brasil.
+- O app é um build universal (Apple Silicon e Intel). Foi desenvolvido em um Mac Intel com macOS 15, então o build para Apple Silicon teve menos testes. Relate qualquer problema.
+- A interface está disponível em inglês e português (BR). O espanhol está previsto.
 
 ## Ideias para o futuro
 
-- Build universal (Intel e Apple Silicon).
+- Interface em espanhol.
 - Limpeza agendada com resumo semanal.
 - Busca de instaladores esquecidos e arquivos duplicados.
 - Assinatura e notarização.

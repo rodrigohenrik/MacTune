@@ -7,15 +7,27 @@ cd "$(dirname "$0")"
 APP="MacTune"
 BUILD="build"
 DIST="dist"
-ARCH="$(uname -m)"
+# Universal binary by default (Apple Silicon + Intel). Override: ARCHS="x86_64" ./build.sh
+ARCHS="${ARCHS:-arm64 x86_64}"
 
 rm -rf "$BUILD" "$DIST"
 mkdir -p "$BUILD/$APP.app/Contents/MacOS" "$BUILD/$APP.app/Contents/Resources" "$DIST"
 
-echo "==> Compiling ($ARCH)"
-swiftc -O -swift-version 5 -parse-as-library \
-  -target "${ARCH}-apple-macos13.0" \
-  -o "$BUILD/$APP.app/Contents/MacOS/$APP" Sources/*.swift
+SLICES=()
+for ARCH in $ARCHS; do
+  echo "==> Compiling ($ARCH)"
+  swiftc -O -swift-version 5 -parse-as-library \
+    -target "${ARCH}-apple-macos13.0" \
+    -o "$BUILD/$APP-$ARCH" Sources/*.swift
+  SLICES+=("$BUILD/$APP-$ARCH")
+done
+if [ "${#SLICES[@]}" -gt 1 ]; then
+  echo "==> Merging slices (lipo)"
+  lipo -create "${SLICES[@]}" -output "$BUILD/$APP.app/Contents/MacOS/$APP"
+else
+  cp "${SLICES[0]}" "$BUILD/$APP.app/Contents/MacOS/$APP"
+fi
+lipo -archs "$BUILD/$APP.app/Contents/MacOS/$APP" | sed 's/^/    architectures: /'
 
 cp Info.plist "$BUILD/$APP.app/Contents/Info.plist"
 for d in Resources/*.lproj; do

@@ -54,7 +54,11 @@ enum SystemInfo {
         i.identifier = field(hw, "Model Identifier")
         let proc = field(hw, "Processor Name")
         let speed = field(hw, "Processor Speed")
-        i.chip = speed == L("n/a") ? proc : "\(proc) \(speed)"
+        if proc == L("n/a") {
+            i.chip = field(hw, "Chip")   // Apple Silicon reports "Chip: Apple M1" instead
+        } else {
+            i.chip = speed == L("n/a") ? proc : "\(proc) \(speed)"
+        }
         i.cores = field(hw, "Total Number of Cores")
         i.memory = field(hw, "Memory")
         let gp = Engine.sh("system_profiler SPDisplaysDataType").out

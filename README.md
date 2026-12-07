@@ -44,13 +44,18 @@ The app interface in English (it also comes in Portuguese). Network details were
 
 - macOS 13 or later.
 - To build: Xcode Command Line Tools (`xcode-select --install`). Full Xcode is not required.
-- `build.sh` builds for the architecture of the machine it runs on. An Intel build runs on Apple Silicon through Rosetta.
+- `build.sh` builds a universal app (Apple Silicon and Intel) by default. For a single architecture, run `ARCHS=arm64 ./build.sh` or `ARCHS=x86_64 ./build.sh`.
 
 ## Install
 
 1. Download `MacTune.dmg` from the [latest release](https://github.com/rodrigohenrik/MacTune/releases/latest), or build the installer (see Build) and open `dist/MacTune.dmg`.
 2. Drag MacTune to the Applications folder, as the installer window shows.
-3. On first launch macOS may block the app, because the signature is local (ad-hoc), without an Apple certificate. Right-click the app, choose Open and confirm. If the option does not appear, open the app once, then go to System Settings, Privacy & Security, Open Anyway.
+3. On first launch macOS blocks the app, because the signature is local (ad-hoc), without an Apple certificate. This is expected. Click **OK** (not Move to Trash), then:
+   - **macOS 15 or later:** open System Settings, Privacy & Security, scroll to Security, click **Open Anyway** next to the MacTune message and confirm with Touch ID or your password. Right-click, Open no longer works on macOS 15.
+   - **macOS 14 or earlier:** right-click the app, choose Open and confirm.
+   - **Terminal alternative:** `xattr -dr com.apple.quarantine /Applications/MacTune.app`
+
+   This approval is asked only once.
 
 ## Build
 
@@ -80,6 +85,7 @@ macOS asks for each one when the feature is first used:
 - **Notifications:** alerts.
 - **Administrator:** only for memory purge and DNS flush. The app uses the standard macOS dialog and never sees your password.
 - **Folder access (Documents, Downloads, Desktop):** disk analysis and Large files.
+- **Location:** only to read the Wi-Fi network name, which macOS ties to this permission. Your location is never read or stored. If you deny it, the Network screen shows the connection without the name.
 
 ## Safety: what the app deletes
 
@@ -142,7 +148,9 @@ Nothing is sent to the internet. The only external requests are the public IP lo
 ```
 Info.plist              App metadata (version 1.0, bundle id)
 build.sh                Builds, signs and creates the DMG
-Tools/                  Icon and installer background generators
+Tools/                  Icon and installer background generators, string checker
+Resources/              Translations (en.lproj, pt-BR.lproj)
+docs/                   Screenshots used in this README
 Sources/
   MacTuneApp.swift      Entry point, window, menu bar, headless mode
   Monitor.swift         Sampling (CPU, network, disk) and history
@@ -153,6 +161,8 @@ Sources/
   Optimizer.swift       Before and after measurement and report
   OptimizeView.swift    Animated optimization screen
   Alerts.swift          Notifications
+  I18n.swift            Localization helper and language selector
+  LocationAccess.swift  Location permission (needed to read the Wi-Fi name)
   Startup.swift         Startup items
   Uninstaller.swift     Uninstaller
   ViewsCore.swift       Theme, components, charts
@@ -164,12 +174,12 @@ Sources/
 
 - Local signature: Gatekeeper asks for manual approval on first launch. Distributing without the warning requires an Apple Developer account to sign and notarize.
 - Temperature and fans are not read, because that needs a component with administrator privileges.
-- The code was developed and tested on an Intel Mac with macOS 15. Other environments were not tested.
-- The interface is currently in Brazilian Portuguese only.
+- The app is a universal build (Apple Silicon and Intel). It was developed on an Intel Mac with macOS 15, so the Apple Silicon build has had less testing. Please report any issue.
+- The interface is available in English and Portuguese (BR). Spanish is planned.
 
 ## Ideas for the future
 
-- Universal build (Intel and Apple Silicon).
+- Spanish interface.
 - Scheduled cleaning with a weekly summary.
 - Search for forgotten installers and duplicate files.
 - Signing and notarization.
