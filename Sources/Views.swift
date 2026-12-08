@@ -85,6 +85,23 @@ struct ProcessView: View {
     @State private var groups: [AppGroup] = []
     @State private var total = 0
     @State private var target: AppGroup?
+    @AppStorage("processMode") private var mode = "chart"
+    @State private var selected: String?
+
+    private var sumMB: Int { groups.reduce(0) { $0 + $1.mb } }
+
+    private var topTiles: [ProcessTile] {
+        groups.prefix(10).map { ProcessTile(id: $0.id, name: $0.name, mb: $0.mb, count: $0.count, appPath: $0.appPath, isOthers: false) }
+    }
+
+    private var restGroups: ArraySlice<AppGroup> { groups.dropFirst(10) }
+
+    /// Share bar: the top apps plus one gray segment for everything else.
+    private var barTiles: [ProcessTile] {
+        guard !restGroups.isEmpty else { return topTiles }
+        return topTiles + [ProcessTile(id: "__others", name: L("Others (%ld)", restGroups.count), mb: restGroups.reduce(0) { $0 + $1.mb },
+                                       count: restGroups.reduce(0) { $0 + $1.count }, appPath: nil, isOthers: true)]
+    }
 
     private func runningApp(_ g: AppGroup) -> NSRunningApplication? {
         guard let path = g.appPath else { return nil }
@@ -109,8 +126,81 @@ struct ProcessView: View {
             HStack {
                 PageHeader(title: L("Processes"),
                            subtitle: L("Memory by application, adding up all of each app's processes. %ld processes in total.", total))
+                Picker("", selection: $mode) {
+                    Image(systemName: "square.grid.2x2.fill").help(L("Chart")).tag("chart")
+                    Image(systemName: "list.bullet").help(L("List")).tag("list")
+                }
+                .pickerStyle(.segmented).labelsHidden().frame(width: 90)
                 Button(L("Refresh")) { load() }.buttonStyle(GhostButtonStyle())
             }
+            if mode == "chart" { chartBody } else { listBody }
+        }
+        .padding(24)
+        .onAppear { load() }
+        .confirmationDialog(L("Close %@?", target?.name ?? ""), isPresented: Binding(
+            get: { target != nil }, set: { if !$0 { target = nil } })) {
+            Button(L("Close app"), role: .destructive) {
+                if let t = target { runningApp(t)?.terminate() }
+                target = nil
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { load() }
+            }
+            Button(L("Cancel"), role: .cancel) { target = nil }
+        } message: {
+            Text(L("The app and all its processes will be closed normally. Save your work first."))
+        }
+    }
+
+    private var chartBody: some View {
+        let t = topTiles
+        let sel = groups.first { $0.id == selected }
+        return VStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text(L("Total in use by apps: %@", processSizeText(sumMB))).font(.subheadline.weight(.semibold))
+                    Spacer()
+                    Text(L("of %@ of installed RAM", processSizeText(Int(ProcessInfo.processInfo.physicalMemory / 1_048_576))))
+                        .font(.caption).foregroundStyle(Theme.dim)
+                }
+                ProcessShareBar(tiles: barTiles, total: sumMB)
+                if !restGroups.isEmpty {
+                    Text(L("Gray: %ld other apps (%@)", restGroups.count, processSizeText(restGroups.reduce(0) { $0 + $1.mb })))
+                        .font(.caption2).foregroundStyle(Theme.dim)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .card()
+
+            ProcessTreemap(tiles: t, total: sumMB, selection: $selected)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .card()
+
+            HStack(spacing: 12) {
+                if let g = sel {
+                    if let img = appIcon(g.appPath) { Image(nsImage: img).resizable().frame(width: 28, height: 28) }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(g.name).font(.system(size: 14, weight: .semibold))
+                        Text(L("%ld processes", g.count) + " · " + processSizeText(g.mb)
+                             + " · " + String(format: "%.0f%%", sumMB > 0 ? Double(g.mb) / Double(sumMB) * 100 : 0))
+                            .font(.caption).foregroundStyle(Theme.dim)
+                    }
+                    Spacer()
+                    if runningApp(g) != nil {
+                        Button(L("Close app")) { target = g }.buttonStyle(GhostButtonStyle())
+                    }
+                } else {
+                    Image(systemName: "hand.tap").foregroundStyle(Theme.dim)
+                    Text(L("Click an app to see details. Tile size is proportional to the memory used.")).font(.caption).foregroundStyle(Theme.dim)
+                    Spacer()
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
+            .card()
+        }
+        .frame(maxHeight: .infinity)
+    }
+
+    private var listBody: some View {
+        VStack(spacing: 16) {
             VStack(spacing: 0) {
                 ForEach(groups.prefix(11)) { g in
                     HStack {
@@ -133,19 +223,6 @@ struct ProcessView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .card()
-        }
-        .padding(24)
-        .onAppear { load() }
-        .confirmationDialog(L("Close %@?", target?.name ?? ""), isPresented: Binding(
-            get: { target != nil }, set: { if !$0 { target = nil } })) {
-            Button(L("Close app"), role: .destructive) {
-                if let t = target { runningApp(t)?.terminate() }
-                target = nil
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { load() }
-            }
-            Button(L("Cancel"), role: .cancel) { target = nil }
-        } message: {
-            Text(L("The app and all its processes will be closed normally. Save your work first."))
         }
     }
 }

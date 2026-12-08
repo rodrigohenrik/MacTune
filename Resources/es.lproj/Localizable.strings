@@ -297,3 +297,10 @@
 "Apple uses the tool built into macOS. Ookla needs its command-line tool, with install steps on the Network screen." = "Apple usa la herramienta integrada en macOS. Ookla necesita su herramienta de línea de comandos, con los pasos de instalación en la pantalla Red.";
 "Change in Settings" = "Cámbialo en Ajustes";
 "Select the functions, use Simulate to preview the result, then run. Rules and alerts are in Settings." = "Marca las funciones, usa Simular para ver el resultado y luego ejecuta. Las reglas y alertas están en Ajustes.";
+"Chart" = "Gráfico";
+"List" = "Lista";
+"Others (%ld)" = "Otros (%ld)";
+"Total in use by apps: %@" = "Total en uso por las apps: %@";
+"of %@ of installed RAM" = "de %@ de RAM instalada";
+"Click an app to see details. Tile size is proportional to the memory used." = "Haz clic en una app para ver detalles. El tamaño del bloque es proporcional a la memoria usada.";
+"Gray: %ld other apps (%@)" = "Gris: otras %ld apps (%@)";
