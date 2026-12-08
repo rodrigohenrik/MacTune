@@ -202,8 +202,7 @@ struct OptimizeView: View {
         let swTxt = abs(sw) < 0.02 ? L("swap unchanged") : (sw < 0 ? L("swap −%@", g(sw)) : L("swap +%@", g(sw)))
         let dk = a.diskFreeGB - b.diskFreeGB
         let dkTxt = abs(dk) < 0.005 ? L("disk unchanged") : L("disk %@%.2f GB", dk > 0 ? "+" : "−", abs(dk))
-        let f = DateFormatter(); f.dateFormat = "HH:mm:ss"
-        return L("Result: %@, %@, %@. Measured at %@.", usedTxt, swTxt, dkTxt, f.string(from: m.afterDate))
+        return L("Result: %@, %@, %@. Measured at %@.", usedTxt, swTxt, dkTxt, DateText.time(m.afterDate))
     }
 
     private func metric(_ label: String, _ b: Double, _ a: Double, _ fmt: String, lowerBetter: Bool, unit: String = "") -> some View {

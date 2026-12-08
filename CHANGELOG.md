@@ -6,6 +6,11 @@ Add every user-visible change under **Unreleased** as you work. `Tools/release.s
 
 ## [Unreleased]
 
+### Changed
+
+- New **Settings** section in the sidebar gathers every app preference: language, open at login, updates, cache rules, protected folders, alerts and speed test engine. Cleaning now only holds the cleaning functions.
+- Dates and times follow the regional format of the Mac (order, month names, 12/24 hour), in any app language.
+
 ## [1.1.0] - 2026-12-08
 
 ### Added

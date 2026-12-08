@@ -306,37 +306,40 @@ enum AppLang {
     static var isES: Bool { code.hasPrefix("es") }
 }
 
-enum DateText {
-    private static let months = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"]
+/// Locale for dates and times: the system locale (region, 12/24h, calendar) when the app language matches the
+/// system language; otherwise the app language combined with the system region.
+enum AppLocale {
+    static var current: Locale {
+        let sys = Locale.autoupdatingCurrent
+        let app = String(AppLang.code.prefix(2))
+        let sysLang = sys.language.languageCode?.identifier ?? "en"
+        if app == sysLang { return sys }
+        let region = sys.region?.identifier ?? (app == "pt" ? "BR" : app == "es" ? "ES" : "US")
+        return Locale(identifier: "\(app)_\(region)")
+    }
+}
 
-    private static func formatter(_ pattern: String, _ locale: String) -> DateFormatter {
+/// Dates and times follow the region of the Mac (System Settings, General, Language & Region).
+enum DateText {
+    private static func make(template: String? = nil, date: DateFormatter.Style = .none, time: DateFormatter.Style = .none) -> DateFormatter {
         let f = DateFormatter()
-        f.locale = Locale(identifier: locale)
-        f.dateFormat = pattern
+        f.locale = AppLocale.current
         f.timeZone = TimeZone.autoupdatingCurrent
+        if let t = template { f.setLocalizedDateFormatFromTemplate(t) } else { f.dateStyle = date; f.timeStyle = time }
         return f
     }
 
+    /// Weekday, day, abbreviated month, year (for example "Tuesday, Dec 8, 2026" or "terça-feira, 8 de dez. de 2026").
+    static func short(_ d: Date) -> String { cap(make(template: "EEEEdMMMy").string(from: d)) }
+
+    /// Complete date in the regional style.
+    static func long(_ d: Date) -> String { cap(make(date: .full).string(from: d)) }
+
+    static func time(_ d: Date) -> String { make(time: .medium).string(from: d) }
+
+    static func dateTime(_ d: Date) -> String { make(date: .short, time: .medium).string(from: d) }
+
     private static func cap(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
-
-    /// pt: "Quinta-feira, 3/Dez/26". en: "Thursday, 3/Dec/26".
-    static func short(_ d: Date) -> String {
-        if AppLang.isES { return cap(formatter("EEEE, d/MMM/yy", "es_ES").string(from: d).replacingOccurrences(of: ".", with: "")) }
-        guard AppLang.isPT else { return formatter("EEEE, d/MMM/yy", "en_US").string(from: d) }
-        let c = Calendar.autoupdatingCurrent.dateComponents([.day, .month, .year], from: d)
-        let w = cap(formatter("EEEE", "pt_BR").string(from: d))
-        return "\(w), \(c.day ?? 1)/\(months[((c.month ?? 1) - 1) % 12])/\(String(format: "%02d", (c.year ?? 2026) % 100))"
-    }
-
-    /// pt: "Quinta-feira, 3 de Dezembro de 2026". en: "Thursday, December 3, 2026".
-    static func long(_ d: Date) -> String {
-        if AppLang.isES { return cap(formatter("EEEE, d 'de' MMMM 'de' yyyy", "es_ES").string(from: d)) }
-        guard AppLang.isPT else { return formatter("EEEE, MMMM d, yyyy", "en_US").string(from: d) }
-        let c = Calendar.autoupdatingCurrent.dateComponents([.day, .year], from: d)
-        let wd = cap(formatter("EEEE", "pt_BR").string(from: d))
-        let mo = cap(formatter("MMMM", "pt_BR").string(from: d))
-        return "\(wd), \(c.day ?? 1) de \(mo) de \(c.year ?? 2026)"
-    }
 }
 
 struct MiniButtonStyle: ButtonStyle {
@@ -384,7 +387,7 @@ struct ClockCard: View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
             let tz = Self.currentZone()
             VStack(alignment: .leading, spacing: 2) {
-                Text(ctx.date.formatted(Date.FormatStyle(timeZone: tz).hour().minute().second()))
+                Text(DateText.time(ctx.date))
                     .font(.system(size: compact ? 22 : 28, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(Theme.text)

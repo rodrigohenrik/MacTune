@@ -286,3 +286,14 @@
 "Checks GitHub once a day for a new release. Nothing is downloaded or installed without you." = "Consulta GitHub una vez al día en busca de una nueva versión. No se descarga ni instala nada sin ti.";
 "Down" = "Bajada";
 "Up" = "Subida";
+"Settings" = "Ajustes";
+"Language, startup, updates, cleaning rules, alerts and speed test." = "Idioma, inicio, actualizaciones, reglas de limpieza, alertas y prueba de velocidad.";
+"GENERAL" = "GENERAL";
+"UPDATES" = "ACTUALIZACIONES";
+"CLEANING" = "LIMPIEZA";
+"SPEED TEST" = "PRUEBA DE VELOCIDAD";
+"Speed test engine" = "Motor de la prueba de velocidad";
+"Dates and times follow the region set in System Settings, General, Language & Region." = "Las fechas y horas siguen la región definida en Ajustes del Sistema, General, Idioma y región.";
+"Apple uses the tool built into macOS. Ookla needs its command-line tool, with install steps on the Network screen." = "Apple usa la herramienta integrada en macOS. Ookla necesita su herramienta de línea de comandos, con los pasos de instalación en la pantalla Red.";
+"Change in Settings" = "Cámbialo en Ajustes";
+"Select the functions, use Simulate to preview the result, then run. Rules and alerts are in Settings." = "Marca las funciones, usa Simular para ver el resultado y luego ejecuta. Las reglas y alertas están en Ajustes.";

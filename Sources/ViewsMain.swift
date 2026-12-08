@@ -14,6 +14,7 @@ enum Pane: String, CaseIterable, Identifiable {
     case startup = "Startup"
     case uninstall = "Uninstall"
     case big = "Large files"
+    case settings = "Settings"
 
     var id: String { rawValue }
     var title: String { L(rawValue) }
@@ -29,6 +30,7 @@ enum Pane: String, CaseIterable, Identifiable {
         case .startup: return "power"
         case .uninstall: return "trash"
         case .big: return "externaldrive.badge.minus"
+        case .settings: return "gearshape"
         }
     }
 
@@ -54,12 +56,14 @@ struct RootView: View {
                 case .startup: StartupView()
                 case .uninstall: UninstallView()
                 case .big: LargeFilesView()
+                case .settings: SettingsView()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(Theme.bg)
         .foregroundStyle(Theme.text)
+        .environment(\.locale, AppLocale.current)
     }
 }
 
@@ -100,6 +104,8 @@ struct Sidebar: View {
             Text(L("TOOLS")).font(.caption2.weight(.semibold)).foregroundStyle(Theme.dim)
                 .padding(.horizontal, 12).padding(.top, 14).padding(.bottom, 2)
             ForEach(Pane.tools) { row($0) }
+            Divider().overlay(Theme.border).padding(.horizontal, 12).padding(.vertical, 6)
+            row(.settings)
             Spacer()
             UpdateBanner(compact: true)
             VStack(alignment: .leading, spacing: 8) {
@@ -453,11 +459,10 @@ struct NetworkView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         CardTitle(title: L("Speed test"))
-                        Picker("", selection: $engine) {
-                            Text("Apple").tag("apple")
-                            Text("Ookla").tag("ookla")
-                        }
-                        .pickerStyle(.segmented).labelsHidden().frame(width: 140)
+                        Spacer()
+                        Text(engine == "ookla" ? "Ookla" : "Apple").font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)
+                        Text("·").foregroundStyle(Theme.dim)
+                        Text(L("Change in Settings")).font(.caption).foregroundStyle(Theme.dim)
                     }
                     if let r = result {
                         HStack(spacing: 16) {

@@ -75,11 +75,9 @@ enum Optimizer {
         func row(_ label: String, _ x: String, _ y: String) -> String {
             label.padding(toLength: 34, withPad: " ", startingAt: 0) + x.padding(toLength: 14, withPad: " ", startingAt: 0) + y
         }
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd HH:mm:ss"
         var l: [String] = []
         l.append(L("MacTune %@ - optimization report", AppInfo.version))
-        l.append(L("Date: %@", f.string(from: a.date)))
+        l.append(L("Date: %@", DateText.dateTime(a.date)))
         l.append("")
         l.append(row(L("Metric"), L("Before"), L("After")))
         l.append(row(L("Swap in use"), String(format: "%.2f GB", b.swapGB), String(format: "%.2f GB", a.swapGB)))

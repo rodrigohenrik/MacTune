@@ -7,19 +7,7 @@ import ServiceManagement
 struct CleanView: View {
     @EnvironmentObject var model: AppModel
     @AppStorage("enabledTasks") private var enabledRaw: String = Prefs.defaultEnabled
-    @AppStorage("cacheDays") private var days: Int = 7
-    @AppStorage("protectedExtra") private var protectedExtra: String = ""
-    @State private var langChoice = AppLanguage.stored
-    @State private var langChanged = false
-    @AppStorage("alertsOn") private var alertsOn = true
-    @AppStorage("updateCheckOn") private var updateCheckOn = true
-    @EnvironmentObject private var updater: UpdateChecker
-    @AppStorage("alertSwapGB") private var alertSwap = 2.0
-    @AppStorage("alertDiskPct") private var alertDisk = 10.0
-    @AppStorage("alertCPU") private var alertCPU = 85.0
     @State private var confirm = false
-    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
-    @State private var loginError = ""
 
     private let groups = ["Files", "Development", "System"]
 
@@ -38,7 +26,7 @@ struct CleanView: View {
         ScrollPage {
             VStack(spacing: 16) {
                 HStack {
-                    PageHeader(title: L("Cleaning"), subtitle: L("Select the functions, use Simulate to preview the result, then run."))
+                    PageHeader(title: L("Cleaning"), subtitle: L("Select the functions, use Simulate to preview the result, then run. Rules and alerts are in Settings."))
                     Button(L("Simulate")) { model.scan() }.buttonStyle(GhostButtonStyle()).disabled(model.busy)
                     Button(L("Run cleaning")) { confirm = true }.buttonStyle(PrimaryButtonStyle()).disabled(model.busy)
                     if model.busy { ProgressView().controlSize(.small) }
@@ -68,79 +56,6 @@ struct CleanView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .card()
                 }
-
-                VStack(alignment: .leading, spacing: 12) {
-                    CardTitle(title: L("SETTINGS"))
-                    HStack {
-                        Text(L("Language"))
-                        Spacer()
-                        Picker("", selection: $langChoice) {
-                            ForEach(AppLanguage.allCases) { Text($0.title).tag($0) }
-                        }
-                        .labelsHidden()
-                        .frame(width: 200)
-                    }
-                    .onChange(of: langChoice) { v in
-                        AppLanguage.apply(v)
-                        langChanged = true
-                    }
-                    if langChanged {
-                        HStack {
-                            Text(L("Restart MacTune to apply the language.")).font(.caption).foregroundStyle(Theme.amber)
-                            Spacer()
-                            Button(L("Restart now")) { AppLanguage.relaunch() }.buttonStyle(GhostButtonStyle())
-                        }
-                    }
-                    Stepper(L("Delete caches older than %ld days", days), value: $days, in: 1...90)
-                    TextField(L("Protected cache folders (comma separated)"), text: $protectedExtra)
-                        .textFieldStyle(.roundedBorder)
-                    Toggle(L("Open MacTune at login (keeps the full history)"), isOn: Binding(
-                        get: { launchAtLogin },
-                        set: { on in
-                            do {
-                                if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-                                launchAtLogin = on
-                                loginError = ""
-                            } catch {
-                                loginError = error.localizedDescription
-                            }
-                        }))
-                        .toggleStyle(.switch).tint(Theme.cyan)
-                    if !loginError.isEmpty { Text(loginError).font(.caption).foregroundStyle(Theme.red) }
-                    Toggle(L("Check for updates automatically"), isOn: $updateCheckOn)
-                        .toggleStyle(.switch).tint(Theme.cyan)
-                    HStack(spacing: 10) {
-                        Button(L("Check now")) { Task { await updater.check(manual: true) } }
-                            .buttonStyle(GhostButtonStyle()).disabled(updater.checking)
-                        if !updater.status.isEmpty { Text(updater.status).font(.caption).foregroundStyle(Theme.dim) }
-                        if updater.available != nil {
-                            Button(L("Download update")) { updater.openDownload() }.buttonStyle(GhostButtonStyle())
-                        }
-                    }
-                    Text(L("Checks GitHub once a day for a new release. Nothing is downloaded or installed without you."))
-                        .font(.caption).foregroundStyle(Theme.dim)
-                    Button(L("Restore default macOS animations")) {
-                        DispatchQueue.global().async { Engine.setAnimations(reduced: false) }
-                    }.buttonStyle(GhostButtonStyle())
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .card()
-
-                VStack(alignment: .leading, spacing: 12) {
-                    CardTitle(title: L("ALERTS"))
-                    Toggle(L("Notify me when something goes out of the ordinary"), isOn: $alertsOn)
-                        .toggleStyle(.switch).tint(Theme.cyan)
-                    if alertsOn {
-                        Stepper(L("Swap above %.1f GB", alertSwap), value: $alertSwap, in: 0.5...8, step: 0.5)
-                        Stepper(L("Free disk below %.0f%%", alertDisk), value: $alertDisk, in: 3...30, step: 1)
-                        Stepper(L("CPU above %.0f%% for 3 minutes", alertCPU), value: $alertCPU, in: 50...100, step: 5)
-                        Text(L("Critical memory pressure also triggers an alert. At most one alert of each kind every 30 minutes, always naming the top consumer."))
-                            .font(.caption).foregroundStyle(Theme.dim)
-                        Button(L("Test notification")) { AlertCenter.shared.test() }.buttonStyle(GhostButtonStyle())
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .card()
 
                 if !model.log.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {

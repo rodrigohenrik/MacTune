@@ -37,6 +37,7 @@ struct MacTuneApp: App {
                 .environmentObject(model)
                 .environmentObject(monitor)
                 .environmentObject(updater)
+                .environment(\.locale, AppLocale.current)
         } label: {
             Image(systemName: "memorychip")
             Text("\(Int(monitor.latest.ram))%")
