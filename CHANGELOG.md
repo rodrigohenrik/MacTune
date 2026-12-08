@@ -10,6 +10,10 @@ Add every user-visible change under **Unreleased** as you work. `Tools/release.s
 
 - Processes: new graphical view (default) with a treemap of memory by app, a share bar, app icons and a details panel with the Close app action. The classic list is one click away.
 
+### Fixed
+
+- Alerts: notifications are now shown even while MacTune is the active app, so "Test notification" works. The test now tells you when macOS has notifications blocked or the alert style set to None, and opens System Settings on request. New `MacTune --test-notification` command prints the permission state.
+
 ### Changed
 
 - New **Settings** section in the sidebar gathers every app preference: language, open at login, updates, cache rules, protected folders, alerts and speed test engine. Cleaning now only holds the cleaning functions.

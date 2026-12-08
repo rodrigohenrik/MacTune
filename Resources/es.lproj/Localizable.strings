@@ -304,3 +304,9 @@
 "of %@ of installed RAM" = "de %@ de RAM instalada";
 "Click an app to see details. Tile size is proportional to the memory used." = "Haz clic en una app para ver detalles. El tamaño del bloque es proporcional a la memoria usada.";
 "Gray: %ld other apps (%@)" = "Gris: otras %ld apps (%@)";
+"Notifications are blocked for MacTune. Enable them in System Settings, Notifications." = "Las notificaciones están bloqueadas para MacTune. Actívalas en Ajustes del Sistema, Notificaciones.";
+"Test notification sent. If you do not see it, check System Settings, Notifications, MacTune." = "Notificación de prueba enviada. Si no aparece, revisa Ajustes del Sistema, Notificaciones, MacTune.";
+"Open Notification Settings" = "Abrir Ajustes de notificaciones";
+"Could not send the notification: %@" = "No se pudo enviar la notificación: %@";
+"Notifications need the installed app (MacTune.app)." = "Las notificaciones requieren la app instalada (MacTune.app).";
+"Alert style is None for MacTune. In System Settings, Notifications, choose Banners or Alerts." = "El estilo de alerta de MacTune está en Ninguno. En Ajustes del Sistema, Notificaciones, elige Tiras o Alertas.";

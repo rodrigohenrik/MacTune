@@ -4,8 +4,20 @@ import UserNotifications
 
 /// Automatic alerts (macOS notifications) when something goes out of range.
 @MainActor
-final class AlertCenter {
+final class AlertCenter: NSObject, UNUserNotificationCenterDelegate {
     static let shared = AlertCenter()
+
+    private override init() {
+        super.init()
+        if available { UNUserNotificationCenter.current().delegate = self }
+    }
+
+    /// Without this delegate macOS hides notifications while MacTune is the active app,
+    /// so "Test notification" would show nothing.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                            withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
+    }
 
     private var lastFired: [String: Date] = [:]
     private var cpuTicks = 0
@@ -36,9 +48,63 @@ final class AlertCenter {
         UNUserNotificationCenter.current().add(req)
     }
 
-    func test() {
-        requestAuth()
-        send("MacTune", L("Alerts are working."))
+    /// Asks for permission if needed, sends a test notification and reports the outcome.
+    func test(_ done: @escaping @MainActor (_ message: String, _ blocked: Bool) -> Void) {
+        guard available else { done(L("Notifications need the installed app (MacTune.app)."), false); return }
+        let center = UNUserNotificationCenter.current()
+        center.requestAuthorization(options: [.alert, .sound]) { _, _ in
+            center.getNotificationSettings { settings in
+                let status = settings.authorizationStatus
+                Task { @MainActor in
+                    if status == .denied {
+                        done(L("Notifications are blocked for MacTune. Enable them in System Settings, Notifications."), true)
+                        return
+                    }
+                    if settings.alertStyle == .none {
+                        done(L("Alert style is None for MacTune. In System Settings, Notifications, choose Banners or Alerts."), true)
+                        return
+                    }
+                    let c = UNMutableNotificationContent()
+                    c.title = "MacTune"
+                    c.body = L("Alerts are working.")
+                    c.sound = .default
+                    let req = UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil)
+                    center.add(req) { error in
+                        Task { @MainActor in
+                            if let e = error { done(L("Could not send the notification: %@", e.localizedDescription), false) }
+                            else { done(L("Test notification sent. If you do not see it, check System Settings, Notifications, MacTune."), false) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// `MacTune --test-notification`: prints the notification permission state and sends a test notification.
+    nonisolated static func runHeadlessTest() -> Never {
+        let c = UNUserNotificationCenter.current()
+        c.requestAuthorization(options: [.alert, .sound]) { granted, err in
+            c.getNotificationSettings { st in
+                print("granted: \(granted) error: \(String(describing: err))")
+                print("status: \(st.authorizationStatus.rawValue) (0 undetermined, 1 denied, 2 authorized) alertStyle: \(st.alertStyle.rawValue) (0 none, 1 banner, 2 alert) alert: \(st.alertSetting.rawValue) sound: \(st.soundSetting.rawValue) center: \(st.notificationCenterSetting.rawValue)")
+                let n = UNMutableNotificationContent()
+                n.title = "MacTune"
+                n.body = "Test notification"
+                n.sound = .default
+                c.add(UNNotificationRequest(identifier: UUID().uuidString, content: n, trigger: nil)) { e in
+                    print("added: \(String(describing: e))")
+                    fflush(stdout)
+                    Thread.sleep(forTimeInterval: 3)
+                    exit(0)
+                }
+            }
+        }
+        RunLoop.main.run(until: Date().addingTimeInterval(15))
+        exit(1)
+    }
+
+    static func openNotificationSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension") { NSWorkspace.shared.open(url) }
     }
 
     private func ready(_ key: String) -> Bool {

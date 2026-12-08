@@ -18,6 +18,8 @@ struct SettingsView: View {
     @AppStorage("alertDiskPct") private var alertDisk = 10.0
     @AppStorage("alertCPU") private var alertCPU = 85.0
     @AppStorage("speedEngine") private var engine: String = "apple"
+    @State private var testMessage = ""
+    @State private var testBlocked = false
 
     var body: some View {
         ScrollPage {
@@ -95,7 +97,18 @@ struct SettingsView: View {
                         Stepper(L("CPU above %.0f%% for 3 minutes", alertCPU), value: $alertCPU, in: 50...100, step: 5)
                         Text(L("Critical memory pressure also triggers an alert. At most one alert of each kind every 30 minutes, always naming the top consumer."))
                             .font(.caption).foregroundStyle(Theme.dim)
-                        Button(L("Test notification")) { AlertCenter.shared.test() }.buttonStyle(GhostButtonStyle())
+                        HStack(spacing: 10) {
+                            Button(L("Test notification")) {
+                                AlertCenter.shared.test { msg, blocked in testMessage = msg; testBlocked = blocked }
+                            }.buttonStyle(GhostButtonStyle())
+                            if testBlocked {
+                                Button(L("Open Notification Settings")) { AlertCenter.openNotificationSettings() }
+                                    .buttonStyle(GhostButtonStyle())
+                            }
+                        }
+                        if !testMessage.isEmpty {
+                            Text(testMessage).font(.caption).foregroundStyle(testBlocked ? Theme.amber : Theme.dim)
+                        }
                     }
                 }
 

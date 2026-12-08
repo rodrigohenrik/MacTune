@@ -15,6 +15,7 @@ struct MacTuneApp: App {
         if let i = a.firstIndex(of: "--check-update") {
             UpdateChecker.runHeadless(current: a.count > i + 1 ? a[i + 1] : AppInfo.version)
         }
+        if a.contains("--test-notification") { AlertCenter.runHeadlessTest() }
         Task { @MainActor in UpdateChecker.shared.start() }
     }
 

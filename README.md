@@ -135,6 +135,8 @@ dist/MacTune.app/Contents/MacOS/MacTune --optimize-report ~/path/to/folder
 
 It writes `otimizacao-headless.txt` and `.json` to the given folder.
 
+Two more diagnostics: `MacTune --check-update` (update check) and `MacTune --test-notification` (prints the notification permission state and sends a test notification).
+
 ## Where data lives
 
 - 7-day history: `~/Library/Application Support/MacTune/history.json`
