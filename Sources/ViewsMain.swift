@@ -66,6 +66,7 @@ struct RootView: View {
 struct Sidebar: View {
     @Binding var pane: Pane
     @EnvironmentObject var monitor: Monitor
+    @EnvironmentObject var updater: UpdateChecker
 
     private func row(_ p: Pane) -> some View {
         Button { pane = p } label: {
@@ -100,6 +101,7 @@ struct Sidebar: View {
                 .padding(.horizontal, 12).padding(.top, 14).padding(.bottom, 2)
             ForEach(Pane.tools) { row($0) }
             Spacer()
+            UpdateBanner(compact: true)
             VStack(alignment: .leading, spacing: 8) {
                 ClockCard(compact: true)
                 Divider().overlay(Theme.border)

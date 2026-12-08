@@ -51,3 +51,10 @@ A universal build takes about five minutes. Do not run two builds at the same ti
 - One topic per pull request, with a short description of what changed and why.
 - Say which Mac and macOS version you tested on.
 - UI changes: include a screenshot, with any personal data (network names, IPs, usernames, app lists) hidden.
+
+## Versions and releases (maintainers)
+
+- Versioning follows [Semantic Versioning](https://semver.org/): PATCH for fixes, MINOR for new features, MAJOR for breaking changes.
+- Every user-visible change goes under `## [Unreleased]` in `CHANGELOG.md`, in the same commit as the change.
+- To publish: `Tools/release.sh X.Y.Z` from a clean, up-to-date `main`. It bumps `Info.plist`, dates the changelog, builds the universal DMG, verifies it, tags `vX.Y.Z` and creates the GitHub release with `MacTune.dmg` attached, after asking for confirmation.
+- Installed copies detect the new release through the GitHub Releases API, so always publish with the tag format `vX.Y.Z` and keep the asset name `MacTune.dmg`.

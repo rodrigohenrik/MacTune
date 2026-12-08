@@ -12,6 +12,8 @@ struct CleanView: View {
     @State private var langChoice = AppLanguage.stored
     @State private var langChanged = false
     @AppStorage("alertsOn") private var alertsOn = true
+    @AppStorage("updateCheckOn") private var updateCheckOn = true
+    @EnvironmentObject private var updater: UpdateChecker
     @AppStorage("alertSwapGB") private var alertSwap = 2.0
     @AppStorage("alertDiskPct") private var alertDisk = 10.0
     @AppStorage("alertCPU") private var alertCPU = 85.0
@@ -105,6 +107,18 @@ struct CleanView: View {
                         }))
                         .toggleStyle(.switch).tint(Theme.cyan)
                     if !loginError.isEmpty { Text(loginError).font(.caption).foregroundStyle(Theme.red) }
+                    Toggle(L("Check for updates automatically"), isOn: $updateCheckOn)
+                        .toggleStyle(.switch).tint(Theme.cyan)
+                    HStack(spacing: 10) {
+                        Button(L("Check now")) { Task { await updater.check(manual: true) } }
+                            .buttonStyle(GhostButtonStyle()).disabled(updater.checking)
+                        if !updater.status.isEmpty { Text(updater.status).font(.caption).foregroundStyle(Theme.dim) }
+                        if updater.available != nil {
+                            Button(L("Download update")) { updater.openDownload() }.buttonStyle(GhostButtonStyle())
+                        }
+                    }
+                    Text(L("Checks GitHub once a day for a new release. Nothing is downloaded or installed without you."))
+                        .font(.caption).foregroundStyle(Theme.dim)
                     Button(L("Restore default macOS animations")) {
                         DispatchQueue.global().async { Engine.setAnimations(reduced: false) }
                     }.buttonStyle(GhostButtonStyle())
@@ -433,6 +447,7 @@ struct MenuBarView: View {
                     Text(L("Version %@", AppInfo.version)).font(.caption2).foregroundStyle(Theme.dim)
                 }
             }
+            UpdateBanner(compact: true)
             Divider().overlay(Theme.border)
             ClockCard(compact: true, longDate: true)
             Divider().overlay(Theme.border)

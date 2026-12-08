@@ -273,3 +273,14 @@
 "Connected (name hidden by macOS)" = "Conectado (nome oculto pelo macOS)";
 "%.1f of %.0f GB" = "%.1f de %.0f GB";
 "R %@  W %@" = "L %@  E %@";
+"Update available" = "Atualização disponível";
+"Download update" = "Baixar atualização";
+"Check for updates automatically" = "Verificar atualizações automaticamente";
+"Check now" = "Verificar agora";
+"Checking..." = "Verificando...";
+"Version %@ is available." = "A versão %@ está disponível.";
+"You are up to date (version %@)." = "Você está na versão mais recente (%@).";
+"Could not check for updates. Try again later." = "Não foi possível verificar atualizações. Tente novamente mais tarde.";
+"MacTune %@ is available" = "MacTune %@ disponível";
+"Open MacTune and use the update card to download it." = "Abra o MacTune e use o cartão de atualização para baixar.";
+"Checks GitHub once a day for a new release. Nothing is downloaded or installed without you." = "Consulta o GitHub uma vez por dia em busca de uma nova versão. Nada é baixado nem instalado sem você.";

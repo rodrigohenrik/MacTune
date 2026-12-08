@@ -5,12 +5,17 @@ struct MacTuneApp: App {
     @StateObject private var model = AppModel()
     @StateObject private var monitor = Monitor()
     @StateObject private var uninstall = UninstallModel()
+    @StateObject private var updater = UpdateChecker.shared
 
     init() {
         let a = CommandLine.arguments
         if let i = a.firstIndex(of: "--optimize-report") {
             Optimizer.runHeadless(outputDir: a.count > i + 1 ? a[i + 1] : "~/Library/Application Support/MacTune/reports")
         }
+        if let i = a.firstIndex(of: "--check-update") {
+            UpdateChecker.runHeadless(current: a.count > i + 1 ? a[i + 1] : AppInfo.version)
+        }
+        Task { @MainActor in UpdateChecker.shared.start() }
     }
 
     var body: some Scene {
@@ -19,6 +24,7 @@ struct MacTuneApp: App {
                 .environmentObject(model)
                 .environmentObject(monitor)
                 .environmentObject(uninstall)
+                .environmentObject(updater)
                 .frame(minWidth: 1040, minHeight: 760)
                 .preferredColorScheme(.dark)
                 .background(WindowConfigurator())
@@ -30,6 +36,7 @@ struct MacTuneApp: App {
             MenuBarView()
                 .environmentObject(model)
                 .environmentObject(monitor)
+                .environmentObject(updater)
         } label: {
             Image(systemName: "memorychip")
             Text("\(Int(monitor.latest.ram))%")

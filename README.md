@@ -141,14 +141,21 @@ It writes `otimizacao-headless.txt` and `.json` to the given folder.
 - Optimization reports: `~/Library/Application Support/MacTune/reports/`
 - Preferences: `defaults read com.rodrigohenrik.mactune`
 
-Nothing is sent to the internet. The only external requests are the public IP lookup (`api.ipify.org`, only when you click) and the speed test, which you start yourself.
+Nothing is sent to the internet except three requests: the public IP lookup (`api.ipify.org`, only when you click), the speed test you start yourself, and the update check (below). No data about you or your Mac is ever uploaded.
+
+## Updates
+
+MacTune checks the GitHub Releases page of this repository once a day (`api.github.com`, anonymous, nothing about you is sent). When a newer version exists, an update card appears in the sidebar and in the menu bar popup, and you get one system notification per version. It never downloads or installs anything by itself: the card opens the release page. Turn it off or check on demand in Cleaning, Settings. From the terminal: `MacTune --check-update`.
+
+Versions follow [Semantic Versioning](https://semver.org/). Changes are listed in [CHANGELOG.md](CHANGELOG.md). Maintainers publish with `Tools/release.sh X.Y.Z`.
 
 ## Structure
 
 ```
 Info.plist              App metadata (version 1.0, bundle id)
 build.sh                Builds, signs and creates the DMG
-Tools/                  Icon and installer background generators, string checker
+Tools/                  Icon and installer background generators, string checker, release script
+CHANGELOG.md           Version history
 Resources/              Translations (en.lproj, pt-BR.lproj)
 docs/                   Screenshots used in this README
 Sources/
