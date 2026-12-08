@@ -6,6 +6,8 @@ Add every user-visible change under **Unreleased** as you work. `Tools/release.s
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-08
+
 ### Added
 
 - Spanish interface (Español), selectable in Cleaning, Settings. `Tools/check_strings.py` now validates every language and its format placeholders.
