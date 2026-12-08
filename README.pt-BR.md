@@ -8,7 +8,7 @@ O MacTune mostra o que está acontecendo com CPU, memória, rede e disco, limpa 
 
 ## Capturas de tela
 
-A interface do app (aqui em inglês; também existe em português). Dados da rede foram ocultados.
+A interface do app (aqui em inglês; também existe em português e espanhol). Dados da rede foram ocultados.
 
 ![Visão geral](docs/overview.png)
 
@@ -182,11 +182,10 @@ Sources/
 - Assinatura local: o Gatekeeper pede a liberação manual na primeira abertura. Distribuir sem o aviso exige conta Apple Developer para assinar e notarizar.
 - Temperatura e ventoinhas não são lidas, porque exigem um componente com privilégio de administrador.
 - O app é um build universal (Apple Silicon e Intel). Foi desenvolvido em um Mac Intel com macOS 15, então o build para Apple Silicon teve menos testes. Relate qualquer problema.
-- A interface está disponível em inglês e português (BR). O espanhol está previsto.
+- A interface está disponível em inglês, português (BR) e espanhol. O idioma muda em Limpeza, Ajustes.
 
 ## Ideias para o futuro
 
-- Interface em espanhol.
 - Limpeza agendada com resumo semanal.
 - Busca de instaladores esquecidos e arquivos duplicados.
 - Assinatura e notarização.

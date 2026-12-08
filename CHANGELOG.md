@@ -8,6 +8,7 @@ Add every user-visible change under **Unreleased** as you work. `Tools/release.s
 
 ### Added
 
+- Spanish interface (Español), selectable in Cleaning, Settings. `Tools/check_strings.py` now validates every language and its format placeholders.
 - Update notifications: MacTune checks GitHub Releases once a day, shows an update card in the sidebar and in the menu bar popup, and sends one system notification per new version. It never downloads or installs anything by itself. It can be turned off in Cleaning, Settings, or checked on demand with **Check now**.
 - `MacTune --check-update [version]` command to test the update check from the terminal.
 - `Tools/release.sh` to bump the version, build, tag and publish a release.

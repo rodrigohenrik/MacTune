@@ -230,7 +230,7 @@ struct OverviewView: View {
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 6) {
                     CardTitle(title: L("Network"), value: "↓ " + Fmt.rate(l.down) + "  ↑ " + Fmt.rate(l.up),
-                              legend: [("Down", Theme.cyan), ("Up", Theme.green)])
+                              legend: [(L("Down"), Theme.cyan), (L("Up"), Theme.green)])
                     MultiChart(series: [
                         SeriesData(id: "Download", color: Theme.cyan, points: monitor.points(\.down, .live)),
                         SeriesData(id: "Upload", color: Theme.green, points: monitor.points(\.up, .live)),

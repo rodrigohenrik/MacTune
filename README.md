@@ -8,7 +8,7 @@ MacTune shows what is happening with CPU, memory, network and disk, cleans what 
 
 ## Screenshots
 
-The app interface in English (it also comes in Portuguese). Network details were blurred.
+The app interface in English (it also comes in Portuguese and Spanish). Network details were blurred.
 
 ![Overview](docs/overview.png)
 
@@ -182,11 +182,10 @@ Sources/
 - Local signature: Gatekeeper asks for manual approval on first launch. Distributing without the warning requires an Apple Developer account to sign and notarize.
 - Temperature and fans are not read, because that needs a component with administrator privileges.
 - The app is a universal build (Apple Silicon and Intel). It was developed on an Intel Mac with macOS 15, so the Apple Silicon build has had less testing. Please report any issue.
-- The interface is available in English and Portuguese (BR). Spanish is planned.
+- The interface is available in English, Portuguese (BR) and Spanish. The language can be changed in Cleaning, Settings.
 
 ## Ideas for the future
 
-- Spanish interface.
 - Scheduled cleaning with a weekly summary.
 - Search for forgotten installers and duplicate files.
 - Signing and notarization.

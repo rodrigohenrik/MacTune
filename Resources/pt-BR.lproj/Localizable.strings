@@ -284,3 +284,5 @@
 "MacTune %@ is available" = "MacTune %@ disponível";
 "Open MacTune and use the update card to download it." = "Abra o MacTune e use o cartão de atualização para baixar.";
 "Checks GitHub once a day for a new release. Nothing is downloaded or installed without you." = "Consulta o GitHub uma vez por dia em busca de uma nova versão. Nada é baixado nem instalado sem você.";
+"Down" = "Baixa";
+"Up" = "Envio";

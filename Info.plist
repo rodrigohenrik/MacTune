@@ -4,7 +4,7 @@
 <dict>
     <key>CFBundleDevelopmentRegion</key><string>en</string>
     <key>CFBundleLocalizations</key>
-    <array><string>en</string><string>pt-BR</string></array>
+    <array><string>en</string><string>pt-BR</string><string>es</string></array>
     <key>CFBundleName</key><string>MacTune</string>
     <key>CFBundleDisplayName</key><string>MacTune</string>
     <key>CFBundleIdentifier</key><string>com.rodrigohenrik.mactune</string>

@@ -20,7 +20,7 @@ Requirements: macOS 13 or later and the Xcode Command Line Tools.
 # type-check only (fast)
 swiftc -swift-version 5 -parse-as-library -target x86_64-apple-macos13.0 -typecheck Sources/*.swift
 
-# every L("...") key must exist in the Portuguese strings file
+# every L("...") key must exist in every language file, with matching placeholders
 python3 Tools/check_strings.py
 
 # full build: universal app (arm64 + x86_64), local signature and DMG in dist/
@@ -42,7 +42,7 @@ A universal build takes about five minutes. Do not run two builds at the same ti
 ## Translations
 
 - English is the source language. The English text is the key: write `L("Some text")` in Swift, never hard-coded user-facing strings.
-- Translations live in `Resources/<language>.lproj/Localizable.strings`. Portuguese (pt-BR) exists. To add a language, create a new `.lproj` folder with the same keys, add it to `CFBundleLocalizations` in `Info.plist`, and add it to the `AppLanguage` enum in `Sources/I18n.swift`. Spanish is welcome.
+- Translations live in `Resources/<language>.lproj/Localizable.strings`. Portuguese (pt-BR) and Spanish (es) exist. To add a language, create a new `.lproj` folder with the same keys, add it to `CFBundleLocalizations` in `Info.plist`, and add it to the `AppLanguage` enum in `Sources/I18n.swift`. Other languages are welcome.
 - Use `%@` for text and `%ld` for integers in format strings, and keep placeholders in the same order.
 - Run `python3 Tools/check_strings.py` before opening the pull request.
 

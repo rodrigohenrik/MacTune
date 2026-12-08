@@ -8,7 +8,7 @@ func L(_ key: String, _ args: CVarArg...) -> String {
 }
 
 enum AppLanguage: String, CaseIterable, Identifiable {
-    case system, en, ptBR = "pt-BR"
+    case system, en, ptBR = "pt-BR", es
     var id: String { rawValue }
 
     var title: String {
@@ -16,6 +16,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         case .system: return L("System default")
         case .en: return "English"
         case .ptBR: return "Português (Brasil)"
+        case .es: return "Español"
         }
     }
 

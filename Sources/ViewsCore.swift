@@ -303,6 +303,7 @@ enum AppLang {
     /// Language in use (set when the app opens: system or the user's choice).
     static var code: String { Bundle.main.preferredLocalizations.first ?? "en" }
     static var isPT: Bool { code.hasPrefix("pt") }
+    static var isES: Bool { code.hasPrefix("es") }
 }
 
 enum DateText {
@@ -320,6 +321,7 @@ enum DateText {
 
     /// pt: "Quinta-feira, 3/Dez/26". en: "Thursday, 3/Dec/26".
     static func short(_ d: Date) -> String {
+        if AppLang.isES { return cap(formatter("EEEE, d/MMM/yy", "es_ES").string(from: d).replacingOccurrences(of: ".", with: "")) }
         guard AppLang.isPT else { return formatter("EEEE, d/MMM/yy", "en_US").string(from: d) }
         let c = Calendar.autoupdatingCurrent.dateComponents([.day, .month, .year], from: d)
         let w = cap(formatter("EEEE", "pt_BR").string(from: d))
@@ -328,6 +330,7 @@ enum DateText {
 
     /// pt: "Quinta-feira, 3 de Dezembro de 2026". en: "Thursday, December 3, 2026".
     static func long(_ d: Date) -> String {
+        if AppLang.isES { return cap(formatter("EEEE, d 'de' MMMM 'de' yyyy", "es_ES").string(from: d)) }
         guard AppLang.isPT else { return formatter("EEEE, MMMM d, yyyy", "en_US").string(from: d) }
         let c = Calendar.autoupdatingCurrent.dateComponents([.day, .year], from: d)
         let wd = cap(formatter("EEEE", "pt_BR").string(from: d))
