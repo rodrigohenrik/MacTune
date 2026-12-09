@@ -6,6 +6,8 @@ Add every user-visible change under **Unreleased** as you work. `Tools/release.s
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-08
+
 ### Added
 
 - Processes: new graphical view (default) with a treemap of memory by app, a share bar, app icons and a details panel with the Close app action. The classic list is one click away.
